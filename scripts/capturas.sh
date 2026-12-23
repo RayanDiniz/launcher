@@ -14,9 +14,16 @@ else
   APK="Inicio-Android-teste.apk"; ATIVIDADE="$PACOTE/.celular.InicioActivity"
 fi
 
+# Espera o sistema do emulador assentar e fecha avisos que ele mostra no começo.
+sleep 20
+adb shell input keyevent KEYCODE_BACK
 adb install -r "$APK"
-adb shell am start -W -n "$ATIVIDADE"
-foto 1-inicio 4
+adb logcat -c
+# Usa o Início como tela inicial do emulador, como você faria no aparelho.
+adb shell cmd package set-home-activity "$ATIVIDADE" > "capturas/$TELA-log.txt" 2>&1 || true
+adb shell am start -W -n "$ATIVIDADE" >> "capturas/$TELA-log.txt" 2>&1
+adb shell input keyevent KEYCODE_HOME
+foto 1-inicio 5
 
 if [ "$TELA" = "tv" ]; then
   adb shell input keyevent KEYCODE_DPAD_DOWN; foto 2-grade
@@ -37,5 +44,6 @@ else
   adb shell input keyevent KEYCODE_HOME; foto 6-inicio-favorito
 fi
 
-adb logcat -d | grep -E "AndroidRuntime|FATAL|com.rayandiniz" | tail -80 > "capturas/$TELA-log.txt" || true
+adb shell dumpsys activity activities | grep -E "mResumedActivity|topResumedActivity" >> "capturas/$TELA-log.txt" 2>&1 || true
+adb logcat -d | grep -E "AndroidRuntime|FATAL|rayandiniz|ActivityTaskManager" | tail -120 >> "capturas/$TELA-log.txt" || true
 ls -la capturas

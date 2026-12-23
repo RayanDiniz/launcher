@@ -44,8 +44,10 @@ class TvActivity : BaseActivity() {
     private val adaptador = Adaptador()
     private var selecionadoNaGrade: View? = null
 
-    private val larguraCard get() = dp(208)
-    private val alturaCard get() = dp(117)
+    private val larguraCard get() = dp(160)
+    private val alturaCard get() = dp(90)
+    /** Só escolhe o foco inicial uma vez, depois que a lista de apps chegou. */
+    private var focoEscolhido = false
 
     override fun onCreate(estado: Bundle?) {
         super.onCreate(estado)
@@ -112,7 +114,7 @@ class TvActivity : BaseActivity() {
             columnWidth = larguraCard
             stretchMode = GridView.STRETCH_SPACING_UNIFORM
             verticalSpacing = dp(16)
-            horizontalSpacing = dp(16)
+            horizontalSpacing = dp(12)
             setPadding(dp(8), dp(8), dp(8), dp(27))
             clipToPadding = false
             clipChildren = false
@@ -170,13 +172,18 @@ class TvActivity : BaseActivity() {
         vazioFavoritos.visibility = if (favs.isEmpty() && catalogo.carregado) View.VISIBLE else View.GONE
         rolagemFavoritos.visibility = if (favs.isEmpty()) View.GONE else View.VISIBLE
         adaptador.trocar(visiveis())
-        if (currentFocus == null || currentFocus === window.decorView) focoInicial()
+        if (catalogo.carregado && (!focoEscolhido || currentFocus == null)) {
+            focoEscolhido = true
+            grade.post { focoInicial() }
+        }
     }
 
     private fun focoInicial() {
         if (linhaFavoritos.childCount > 0) linhaFavoritos.getChildAt(0).requestFocus()
-        else if (adaptador.count > 0) grade.requestFocus()
-        else botaoAjustes.requestFocus()
+        else if (adaptador.count > 0) {
+            grade.requestFocus()
+            grade.setSelection(0)
+        } else botaoAjustes.requestFocus()
     }
 
     // O botão Início do controle volta para o começo da tela.
@@ -222,7 +229,7 @@ class TvActivity : BaseActivity() {
         imagem.addView(banner, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         imagem.addView(icone, FrameLayout.LayoutParams(dp(56), dp(56), Gravity.CENTER))
         card.addView(imagem, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-        card.addView(texto(14f, Fontes.semi, Cores.CINZA).apply {
+        card.addView(texto(13f, Fontes.semi, Cores.CINZA).apply {
             setPadding(dp(4), dp(8), dp(4), 0)
             isDuplicateParentStateEnabled = true
         })
