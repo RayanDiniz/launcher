@@ -1,0 +1,164 @@
+name: APK Android (teste)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+# Uma execução por vez na mesma branch, para o link fixo do APK não ser atualizado por duas ao mesmo tempo.
+concurrency:
+  group: apk-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  apk:
+    # O Android SDK já vem instalado na máquina do GitHub (ANDROID_HOME).
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # para criar as pré-releases de teste com os APKs
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Testes da organização, da busca e dos ajustes
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew testCelularDebugUnitTest --no-daemon
+
+      - name: Gerar os APKs de teste (celular e TV)
+        working-directory: android
+        run: ./gradlew assembleCelularDebug assembleTvDebug --no-daemon
+
+      # Confere que a versão da loja (AAB de release, com o código encolhido) compila e assina,
+      # com uma chave descartável criada aqui. A chave de verdade só é usada em "AAB para a Play Store".
+      - name: Conferir a versão da loja com uma chave descartável
+        working-directory: android
+        run: |
+          SENHA="$(openssl rand -hex 16)"
+          keytool -genkeypair -noprompt -keystore "$RUNNER_TEMP/teste.jks" -alias teste \
+            -keyalg RSA -keysize 2048 -validity 1 -storepass "$SENHA" -keypass "$SENHA" \
+            -dname "CN=Teste"
+          ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/teste.jks" ANDROID_KEYSTORE_PASSWORD="$SENHA" \
+            ANDROID_KEY_ALIAS=teste ANDROID_KEY_PASSWORD="$SENHA" VERSION_CODE=2 \
+            ./gradlew bundleCelularRelease bundleTvRelease --no-daemon
+          for aab in app/build/outputs/bundle/*/*.aab; do
+            jarsigner -verify "$aab" | tee /tmp/assinatura.txt
+            grep -q "jar verified" /tmp/assinatura.txt
+          done
+          rm -f "$RUNNER_TEMP/teste.jks"
+
+      - name: Dar nome aos APKs
+        run: |
+          cp android/app/build/outputs/apk/celular/debug/app-celular-debug.apk Inicio-Android-teste.apk
+          cp android/app/build/outputs/apk/tv/debug/app-tv-debug.apk Inicio-TV-teste.apk
+          ls -la Inicio-*.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: inicio-apks-teste
+          path: Inicio-*.apk
+
+      # Em cada push na main, os APKs vão para a pré-release fixa teste-atual (links do README)
+      # e para uma pré-release teste-N, que guarda o histórico.
+      - name: Publicar os APKs da main
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMERO: ${{ github.run_number }}
+        run: |
+          TAG="teste-$NUMERO"
+          gh release create "$TAG" Inicio-Android-teste.apk Inicio-TV-teste.apk \
+            --prerelease \
+            --target "$GITHUB_SHA" \
+            --title "Início (teste $NUMERO)" \
+            --notes "APKs de debug para testar, gerados do commit $GITHUB_SHA: Inicio-Android-teste.apk para o celular e Inicio-TV-teste.apk para smart TV e TV box. Não é a versão da Play Store."
+
+          FIXO="teste-atual"
+          NOTAS="APKs de debug mais novos da main: teste $NUMERO, do commit $GITHUB_SHA. Os arquivos são trocados a cada mudança na main. Celular: Inicio-Android-teste.apk. TV: Inicio-TV-teste.apk. Não é a versão da Play Store. No Android, permita instalar apps desta fonte quando o aparelho pedir."
+          if gh release view "$FIXO" >/dev/null 2>&1; then
+            gh release upload "$FIXO" Inicio-Android-teste.apk Inicio-TV-teste.apk --clobber
+            gh release edit "$FIXO" --notes "$NOTAS"
+          else
+            gh release create "$FIXO" Inicio-Android-teste.apk Inicio-TV-teste.apk \
+              --prerelease \
+              --target "$GITHUB_SHA" \
+              --title "Início (teste mais recente)" \
+              --notes "$NOTAS"
+          fi
+
+      # Numa PR, os APKs ficam numa pré-release teste-pr-N, para baixar no celular e na TV sem login
+      # antes do merge. Ela é trocada a cada push na PR.
+      - name: Publicar os APKs da PR
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          TAG="teste-pr-$PR"
+          NOTAS="APKs de teste da PR #$PR, do commit $SHA. Celular: Inicio-Android-teste.apk. TV: Inicio-TV-teste.apk. Trocados a cada mudança na PR."
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" Inicio-Android-teste.apk Inicio-TV-teste.apk --clobber
+            gh release edit "$TAG" --notes "$NOTAS"
+          else
+            gh release create "$TAG" Inicio-Android-teste.apk Inicio-TV-teste.apk \
+              --prerelease --latest=false \
+              --target "$SHA" \
+              --title "Início (teste da PR #$PR)" \
+              --notes "$NOTAS"
+          fi
+
+  # Abre os dois APKs num emulador e tira fotos da tela, para conferir sem precisar de aparelho.
+  capturas:
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - tela: celular
+            api: 33
+            alvo: google_apis
+            arch: x86_64
+            perfil: pixel_6
+          - tela: tv
+            api: 30
+            alvo: android-tv
+            arch: x86
+            perfil: tv_1080p
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/download-artifact@v5
+        with:
+          name: inicio-apks-teste
+
+      - name: Liberar a virtualização do emulador
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Abrir no emulador e tirar as fotos
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: ${{ matrix.alvo }}
+          arch: ${{ matrix.arch }}
+          profile: ${{ matrix.perfil }}
+          disable-animations: true
+          script: bash scripts/capturas.sh ${{ matrix.tela }}
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: capturas-${{ matrix.tela }}
+          path: capturas/

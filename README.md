@@ -1,40 +1,88 @@
-# Hi 👋, I'm Rayan Diniz
-
-A Brazilian and full stack developer lover
-
-## Projects I'm working on
-
-- 🔭 I’m currently working on [Notas JS](https://github.com/RayanDiniz/notasjs)
-
-- 🌱 I’m currently learning **Python, MongoDB, NodeJS**
-
-- 👯 I’m looking to collaborate on [Netflix Clone](https://github.com/RayanDiniz/netflix-clone)
-
-- 🤝 I’m looking for help with [Adote um Pet](https://github.com/RayanDiniz/adoteumpet)
-
-- 👨‍💻 All of my projects are available at [https://github.com/RayanDiniz](https://github.com/RayanDiniz)
-
-- 📝 I regularly write articles on [https://blog.zinidtech.com.br](https://blog.zinidtech.com.br)
-
-- 💬 Ask me about **Laravel, React, React Native and MySQL**
-
-- 📫 How to reach me **rayancassiokiol@gmail.com**
-
-- 📄 Know about my experiences [https://www.linkedin.com/in/rayan-cassio-vieira-diniz-16671b145/](https://www.linkedin.com/in/rayan-cassio-vieira-diniz-16671b145/)
-
-- ⚡ Fun fact **I'm very focused and I know how to have fun when I need to**
-
-## Where can you find me?
-
-Connect with me:
-
-<p align="left">
-<a href="https://twitter.com/rayancassio" target="blank"><img align="center" src="https://raw.githubusercontent.com/rahuldkjain/github-profile-readme-generator/master/src/images/icons/Social/twitter.svg" alt="rayancassio" height="30" width="40" /></a>
-<a href="https://linkedin.com/in/https://www.linkedin.com/in/rayan-cassio-vieira-diniz-16671b145/" target="blank"><img align="center" src="https://raw.githubusercontent.com/rahuldkjain/github-profile-readme-generator/master/src/images/icons/Social/linked-in-alt.svg" alt="https://www.linkedin.com/in/rayan-cassio-vieira-diniz-16671b145/" height="30" width="40" /></a>
-<a href="https://instagram.com/rayancssio" target="blank"><img align="center" src="https://raw.githubusercontent.com/rahuldkjain/github-profile-readme-generator/master/src/images/icons/Social/instagram.svg" alt="rayancssio" height="30" width="40" /></a>
-<a href="[https://instagram.com/rayancssio](https://www.youtube.com/channel/UCV73esrjQBHhnltNbX013Zw)" target="blank"><img align="center" src="https://raw.githubusercontent.com/rahuldkjain/github-profile-readme-generator/master/src/images/icons/Social/youtube.svg" alt="rayancssio" height="30" width="40" /></a>
+<p align="center">
+  <img src="design/icones/inicio-1024.png" alt="Ícone do Início" width="128">
 </p>
 
-<h3 align="left">Languages and Tools:</h3>
-<p align="left"> <a href="https://getbootstrap.com" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/bootstrap/bootstrap-plain-wordmark.svg" alt="bootstrap" width="40" height="40"/> </a> <a href="https://www.w3schools.com/css/" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/css3/css3-original-wordmark.svg" alt="css3" width="40" height="40"/> </a> <a href="https://www.docker.com/" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/docker/docker-original-wordmark.svg" alt="docker" width="40" height="40"/> </a> <a href="https://www.electronjs.org" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/electron/electron-original.svg" alt="electron" width="40" height="40"/> </a> <a href="https://www.figma.com/" target="_blank" rel="noreferrer"> <img src="https://www.vectorlogo.zone/logos/figma/figma-icon.svg" alt="figma" width="40" height="40"/> </a> <a href="https://cloud.google.com" target="_blank" rel="noreferrer"> <img src="https://www.vectorlogo.zone/logos/google_cloud/google_cloud-icon.svg" alt="gcp" width="40" height="40"/> </a> <a href="https://git-scm.com/" target="_blank" rel="noreferrer"> <img src="https://www.vectorlogo.zone/logos/git-scm/git-scm-icon.svg" alt="git" width="40" height="40"/> </a> <a href="https://heroku.com" target="_blank" rel="noreferrer"> <img src="https://www.vectorlogo.zone/logos/heroku/heroku-icon.svg" alt="heroku" width="40" height="40"/> </a> <a href="https://www.w3.org/html/" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/html5/html5-original-wordmark.svg" alt="html5" width="40" height="40"/> </a> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/javascript/javascript-original.svg" alt="javascript" width="40" height="40"/> </a> <a href="https://kubernetes.io" target="_blank" rel="noreferrer"> <img src="https://www.vectorlogo.zone/logos/kubernetes/kubernetes-icon.svg" alt="kubernetes" width="40" height="40"/> </a> <a href="https://laravel.com/" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/laravel/laravel-plain-wordmark.svg" alt="laravel" width="40" height="40"/> </a> <a href="https://www.linux.org/" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/linux/linux-original.svg" alt="linux" width="40" height="40"/> </a> <a href="https://www.mongodb.com/" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/mongodb/mongodb-original-wordmark.svg" alt="mongodb" width="40" height="40"/> </a> <a href="https://www.mysql.com/" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/mysql/mysql-original-wordmark.svg" alt="mysql" width="40" height="40"/> </a> <a href="https://nextjs.org/" target="_blank" rel="noreferrer"> <img src="https://cdn.worldvectorlogo.com/logos/nextjs-2.svg" alt="nextjs" width="40" height="40"/> </a> <a href="https://www.php.net" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/php/php-original.svg" alt="php" width="40" height="40"/> </a> <a href="https://reactjs.org/" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/react/react-original-wordmark.svg" alt="react" width="40" height="40"/> </a> <a href="https://reactnative.dev/" target="_blank" rel="noreferrer"> <img src="https://reactnative.dev/img/header_logo.svg" alt="reactnative" width="40" height="40"/> </a> <a href="https://www.typescriptlang.org/" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/typescript/typescript-original.svg" alt="typescript" width="40" height="40"/> </a> </p>
+<h1 align="center">Início</h1>
 
+<p align="center">
+  Tela inicial (launcher) da <b>ZinidTech</b> para celular, smart TV e TV box.<br>
+  Deixa os apps organizados por categoria e em pastas, com favoritos e busca. Leve, sem anúncios e sem coletar dados.
+</p>
+
+<p align="center">
+  <a href="https://github.com/RayanDiniz/launcher/releases/download/teste-atual/Inicio-Android-teste.apk"><img src="https://img.shields.io/badge/Celular-baixar%20APK-101114?style=flat-square&logo=android&logoColor=3DDC84" alt="Celular"></a>
+  <a href="https://github.com/RayanDiniz/launcher/releases/download/teste-atual/Inicio-TV-teste.apk"><img src="https://img.shields.io/badge/TV%20e%20TV%20box-baixar%20APK-e32636?style=flat-square&logo=androidtv&logoColor=white" alt="TV"></a>
+</p>
+
+## Baixar
+
+| Aparelho | Download |
+|---|---|
+| 📱 Celular e tablet Android | [APK de teste mais novo](https://github.com/RayanDiniz/launcher/releases/download/teste-atual/Inicio-Android-teste.apk) |
+| 📺 Smart TV e TV box (Android TV) | [APK de teste mais novo](https://github.com/RayanDiniz/launcher/releases/download/teste-atual/Inicio-TV-teste.apk) |
+
+Os APKs são sempre o teste mais novo da `main` (trocados a cada mudança, sem precisar lançar versão).
+As versões oficiais ficam em **[Releases → Latest](https://github.com/RayanDiniz/launcher/releases/latest)**; veja [docs/VERSOES.md](docs/VERSOES.md).
+
+No aparelho, permita instalar apps desta fonte quando ele pedir. Na TV, o jeito mais fácil é baixar o APK pelo app
+Downloader ou passar por pendrive. Só existe versão Android, porque tela inicial é coisa do Android.
+
+### Usar como tela inicial
+
+- **Celular:** abra o Início e vá em Ajustes > Escolher a tela inicial, ou aperte o botão de início do celular e escolha Início.
+- **TV box e TVs com Android TV comum:** aperte o botão Início do controle e escolha Início (ou use Ajustes > Escolher a tela inicial).
+- **TVs com Google TV:** o sistema não deixa trocar a tela inicial sem comando adb. O Início abre normalmente pela lista de apps.
+
+## Recursos
+
+**Celular**
+- Tela inicial com relógio, data e seus apps favoritos. Toque no relógio para abrir os alarmes.
+- Deslize para cima (ou toque em ▦) para ver todos os apps, com busca sem ligar para acento: "camera" acha "Câmera".
+- Categorias automáticas: Comunicação, Social, Internet, Fotos e câmera, Vídeo, Música e áudio, Jogos, Mapas e transporte, Notícias, Produtividade, Ferramentas e Outros.
+- Pastas suas: toque em **+ Pasta** ou segure um app e escolha Mover para pasta. Segure a pasta para renomear ou apagar.
+- Segure um app para Favoritar, mudar a ordem dos favoritos, Esconder, ver as Informações ou Desinstalar.
+- Esconder e apagar pasta têm **Desfazer**. Os escondidos voltam em Ajustes > Apps escondidos.
+
+**TV**
+- Linha de favoritos e grade grande com todos os apps, feitas para o controle remoto. O card com foco ganha borda vermelha.
+- Mostra o banner de TV de cada app; quem não tem banner aparece com o ícone e o nome.
+- Segure OK (ou aperte Menu) num app para Favoritar, mudar a ordem, Esconder, ver as Informações ou Desinstalar.
+
+**Nos dois**
+- Tema escuro com o vermelho da ZinidTech e a letra Inter.
+- Leve: nenhuma biblioteca extra, nenhum serviço rodando em segundo plano, ícones guardados na memória para voltar na hora.
+- Exportar e Importar os ajustes num arquivo `.json`, para levar para outro aparelho.
+- Sem internet, sem anúncios, sem conta e sem coleta de dados. A lista de apps e os ajustes ficam só no aparelho.
+
+## Estrutura
+
+```
+android/        o app em Kotlin, sem bibliotecas extras
+  app/src/main      o que é comum: lista de apps, organização, ajustes, menus, tema
+  app/src/celular   a tela do celular (InicioActivity)
+  app/src/tv        a tela da TV (TvActivity) e o banner
+  app/src/test      testes da organização, da busca e dos ajustes
+design/icones/  ícone do Início e o gerador de todos os tamanhos
+play-store/     textos e imagens da página da Play Store
+scripts/        fotos da tela no emulador (usado pelo workflow)
+docs/           documentação
+```
+
+Por que Kotlin e não Capacitor como os outros apps do pacote: uma tela inicial precisa listar e abrir os apps instalados,
+ser a tela de início do sistema e andar com o controle da TV. Feita em Kotlin puro, ela abre rápido e gasta pouca memória.
+Mais detalhes em [docs/ESTRUTURA.md](docs/ESTRUTURA.md).
+
+## Desenvolvimento
+
+```bash
+cd android
+./gradlew testCelularDebugUnitTest          # testes
+./gradlew assembleCelularDebug assembleTvDebug   # APKs em app/build/outputs/apk/
+```
+
+Precisa do JDK 17 ou mais novo e do Android SDK. Os ícones saem de `python3 design/icones/gerar-icones.py` (precisa do Pillow).
+
+---
+
+Feito pela [ZinidTech](https://zinidtech.com.br). A fonte Inter vai junto com o app, com a licença SIL Open Font License
+(`android/app/src/main/assets/fontes/OFL.txt`).
