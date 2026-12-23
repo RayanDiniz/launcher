@@ -14,6 +14,14 @@
   <a href="https://github.com/RayanDiniz/launcher/releases/download/teste-atual/Inicio-TV-teste.apk"><img src="https://img.shields.io/badge/TV%20e%20TV%20box-baixar%20APK-e32636?style=flat-square&logo=androidtv&logoColor=white" alt="TV"></a>
 </p>
 
+<p align="center">
+  <img src="design/capturas/celular-inicio.png" alt="Tela inicial no celular" width="220">
+  <img src="design/capturas/celular-apps.png" alt="Lista de apps com categorias" width="220">
+</p>
+<p align="center">
+  <img src="design/capturas/tv-inicio.png" alt="Início na TV" width="560">
+</p>
+
 ## Baixar
 
 | Aparelho | Download |
