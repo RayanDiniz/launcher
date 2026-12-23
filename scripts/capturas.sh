@@ -22,7 +22,9 @@ adb logcat -c
 # Usa o Início como tela inicial do emulador, como você faria no aparelho.
 adb shell cmd package set-home-activity "$ATIVIDADE" > "capturas/$TELA-log.txt" 2>&1 || true
 adb shell am start -W -n "$ATIVIDADE" >> "capturas/$TELA-log.txt" 2>&1
-adb shell input keyevent KEYCODE_HOME
+# No celular o botão de início abre o Início. Na TV do emulador (Android TV), o sistema mantém a tela própria,
+# então lá ele é aberto direto.
+[ "$TELA" = "celular" ] && adb shell input keyevent KEYCODE_HOME
 foto 1-inicio 5
 
 if [ "$TELA" = "tv" ]; then
