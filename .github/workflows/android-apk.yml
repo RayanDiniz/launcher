@@ -120,6 +120,8 @@ jobs:
     needs: apk
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: write # para pôr as fotos junto dos APKs da PR
     strategy:
       fail-fast: false
       matrix:
@@ -162,3 +164,13 @@ jobs:
         with:
           name: capturas-${{ matrix.tela }}
           path: capturas/
+
+      # Numa PR, as fotos também vão para a pré-release teste-pr-N, ao lado dos APKs, para ver sem login.
+      - name: Pôr as fotos na pré-release da PR
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          ls capturas/*.png >/dev/null 2>&1 || exit 0
+          gh release upload "teste-pr-$PR" capturas/*.png --clobber --repo "$GITHUB_REPOSITORY"
