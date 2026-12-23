@@ -123,6 +123,7 @@ class InicioActivity : BaseActivity() {
             setTextColor(Cores.BRANCO)
             includeFontPadding = false
             setOnClickListener { abrirRelogio() }
+            isFocusable = false // sem o destaque cinza do sistema quando o foco anda pelo teclado
         }
         val data = TextClock(this).apply {
             format24Hour = "EEEE, d 'de' MMMM"
