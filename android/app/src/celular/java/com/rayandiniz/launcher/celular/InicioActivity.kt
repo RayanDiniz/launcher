@@ -412,7 +412,7 @@ class InicioActivity : BaseActivity() {
 
     private inner class Adaptador : BaseAdapter() {
         private var itens: List<App> = emptyList()
-        private val tamanhoIcone = dp(52)
+        private val tamanhoIcone by lazy { dp(52) }
 
         fun trocar(novos: List<App>) {
             if (novos == itens) return
