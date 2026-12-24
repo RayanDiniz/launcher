@@ -1,13 +1,17 @@
 package com.rayandiniz.launcher.celular
 
+import android.content.ClipData
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
+import android.os.Build
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.GestureDetector
+import android.view.DragEvent
 import android.view.Gravity
+import android.view.HapticFeedbackConstants
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
@@ -15,6 +19,7 @@ import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.AbsListView
+import android.widget.AdapterView
 import android.widget.BaseAdapter
 import android.widget.EditText
 import android.widget.FrameLayout
@@ -59,6 +64,10 @@ class InicioActivity : BaseActivity() {
     private var filtro: Filtro = Filtro.Todos
 
     private lateinit var inicio: LinearLayout
+    private lateinit var hora: TextClock
+    private lateinit var data: TextClock
+    private lateinit var tituloFavoritos: TextView
+    private lateinit var barra: LinearLayout
     private lateinit var gradeFavoritos: GridView
     private lateinit var vazioFavoritos: TextView
 
@@ -77,6 +86,13 @@ class InicioActivity : BaseActivity() {
         montarInicio()
         montarGaveta()
         gestos = GestureDetector(this, object : GestureDetector.SimpleOnGestureListener() {
+            // Segurar num lugar vazio da tela inicial abre a aparência (papel de parede, ícones, relógio).
+            override fun onLongPress(e: MotionEvent) {
+                if (gaveta.visibility == View.VISIBLE || !lugarVazio(e)) return
+                inicio.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                abrirAparencia()
+            }
+
             override fun onFling(e1: MotionEvent?, e2: MotionEvent, vx: Float, vy: Float): Boolean {
                 if (abs(vy) < abs(vx) || abs(vy) < dpf(600f)) return false
                 if (vy < 0 && gaveta.visibility != View.VISIBLE) {
@@ -90,6 +106,22 @@ class InicioActivity : BaseActivity() {
                 return false
             }
         })
+    }
+
+    /** true quando o toque não está num ícone, no relógio nem na barra de baixo. */
+    private fun lugarVazio(e: MotionEvent): Boolean {
+        val local = IntArray(2)
+        barra.getLocationOnScreen(local)
+        if (e.rawY >= local[1]) return false
+        if (hora.visibility == View.VISIBLE) {
+            hora.getLocationOnScreen(local)
+            if (e.rawY >= local[1] && e.rawY <= local[1] + hora.height && e.rawX <= local[0] + hora.width) return false
+        }
+        gradeFavoritos.getLocationOnScreen(local)
+        val x = (e.rawX - local[0]).toInt()
+        val y = (e.rawY - local[1]).toInt()
+        val dentro = x >= 0 && y >= 0 && x < gradeFavoritos.width && y < gradeFavoritos.height
+        return !dentro || gradeFavoritos.pointToPosition(x, y) == AdapterView.INVALID_POSITION
     }
 
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
@@ -109,13 +141,8 @@ class InicioActivity : BaseActivity() {
         inicio = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), dp(24), dp(16), dp(16))
-            isLongClickable = true
-            setOnLongClickListener {
-                abrirAjustes()
-                true
-            }
         }
-        val hora = TextClock(this).apply {
+        hora = TextClock(this).apply {
             format24Hour = "HH:mm"
             format12Hour = "h:mm"
             textSize = 64f
@@ -125,7 +152,7 @@ class InicioActivity : BaseActivity() {
             setOnClickListener { abrirRelogio() }
             isFocusable = false // sem o destaque cinza do sistema quando o foco anda pelo teclado
         }
-        val data = TextClock(this).apply {
+        data = TextClock(this).apply {
             format24Hour = "EEEE, d 'de' MMMM"
             format12Hour = "EEEE, d 'de' MMMM"
             textSize = 16f
@@ -136,13 +163,14 @@ class InicioActivity : BaseActivity() {
         inicio.addView(hora)
         inicio.addView(data)
 
-        inicio.addView(texto(20f, Fontes.negrito).apply {
+        tituloFavoritos = texto(20f, Fontes.negrito).apply {
             text = tituloComPonto("Favoritos")
             setPadding(0, dp(32), 0, dp(12))
-        })
+        }
+        inicio.addView(tituloFavoritos)
 
         val area = FrameLayout(this)
-        gradeFavoritos = gradeDeApps(adaptadorFavoritos)
+        gradeFavoritos = gradeDeApps(adaptadorFavoritos).apply { prepararArraste(this) }
         vazioFavoritos = textoVazio("Abra a lista de apps, segure um app e toque em Favoritar para ele aparecer aqui.").apply {
             gravity = Gravity.CENTER_HORIZONTAL or Gravity.TOP
         }
@@ -151,7 +179,7 @@ class InicioActivity : BaseActivity() {
         inicio.addView(area, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
 
         // Barra de baixo: busca e botão de todos os apps
-        val barra = LinearLayout(this).apply {
+        barra = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(0, dp(12), 0, 0)
@@ -176,6 +204,57 @@ class InicioActivity : BaseActivity() {
         raiz.addView(inicio, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
     }
 
+    // ----- Arrastar favoritos -----
+
+    private var origemArraste = -1
+
+    /**
+     * Nos favoritos, segurar e arrastar muda a ordem. Segurar e soltar no mesmo lugar abre as opções do app.
+     */
+    private fun prepararArraste(grade: GridView) {
+        grade.setOnItemLongClickListener { _, view, posicao, _ ->
+            val app = adaptadorFavoritos.getItem(posicao)
+            origemArraste = posicao
+            view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+            val dados = ClipData.newPlainText("app", app.chave)
+            val sombra = View.DragShadowBuilder(view)
+            val comecou = if (Build.VERSION.SDK_INT >= 24) {
+                view.startDragAndDrop(dados, sombra, app.chave, 0)
+            } else {
+                @Suppress("DEPRECATION")
+                view.startDrag(dados, sombra, app.chave, 0)
+            }
+            if (comecou) view.alpha = 0.3f else opcoesDoApp(app)
+            true
+        }
+        grade.setOnDragListener { _, e ->
+            when (e.action) {
+                DragEvent.ACTION_DRAG_STARTED -> e.localState is String
+                DragEvent.ACTION_DROP -> {
+                    val chave = e.localState as? String ?: return@setOnDragListener false
+                    var destino = grade.pointToPosition(e.x.toInt(), e.y.toInt())
+                    // Soltar depois do último ícone leva o app para o fim.
+                    if (destino == AdapterView.INVALID_POSITION) destino = adaptadorFavoritos.count - 1
+                    val origem = origemArraste
+                    grade.post {
+                        if (destino == origem) {
+                            adaptadorFavoritos.itemOuNulo(origem)?.let { opcoesDoApp(it) }
+                        } else {
+                            salvar(ajustes.moverFavoritoPara(chave, destino))
+                        }
+                    }
+                    true
+                }
+                DragEvent.ACTION_DRAG_ENDED -> {
+                    for (i in 0 until grade.childCount) grade.getChildAt(i).alpha = 1f
+                    origemArraste = -1
+                    true
+                }
+                else -> true
+            }
+        }
+    }
+
     private fun abrirRelogio() {
         val intent = Intent(android.provider.AlarmClock.ACTION_SHOW_ALARMS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         try {
@@ -190,7 +269,7 @@ class InicioActivity : BaseActivity() {
     private fun montarGaveta() {
         gaveta = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(Cores.FUNDO)
+            setBackgroundColor(0xF2101114.toInt())
             visibility = View.GONE
             isClickable = true // não deixa o toque passar para a tela de trás
         }
@@ -281,7 +360,35 @@ class InicioActivity : BaseActivity() {
         }
     }
 
-    private fun colunas(): Int = (resources.configuration.screenWidthDp / 88).coerceIn(4, 8)
+    private fun colunas(): Int {
+        val escolhidas = ajustes.aparencia.colunas
+        return if (escolhidas > 0) escolhidas else (resources.configuration.screenWidthDp / 88).coerceIn(4, 8)
+    }
+
+    private fun tamanhoDoIcone(): Int = when (ajustes.aparencia.icone) {
+        "pequeno" -> dp(44)
+        "grande" -> dp(60)
+        else -> dp(52)
+    }
+
+    /** Relógio, data, colunas e sombra dos textos conforme a aparência escolhida. */
+    private fun aplicarAparencia() {
+        val ap = ajustes.aparencia
+        hora.visibility = if (ap.relogio == "escondido") View.GONE else View.VISIBLE
+        hora.textSize = if (ap.relogio == "pequeno") 40f else 64f
+        data.visibility = if (ap.data) View.VISIBLE else View.GONE
+        val colunas = colunas()
+        if (gradeFavoritos.numColumns != colunas) gradeFavoritos.numColumns = colunas
+        if (gradeApps.numColumns != colunas) gradeApps.numColumns = colunas
+        // Com o papel de parede do aparelho, uma sombra leve deixa os textos legíveis em fotos claras.
+        val sombra = comPapelDeParede
+        for (t in listOf<TextView>(hora, data, tituloFavoritos, vazioFavoritos)) {
+            if (sombra) t.setShadowLayer(dpf(4f), 0f, dpf(1f), 0xB3000000.toInt()) else t.setShadowLayer(0f, 0f, 0f, 0)
+        }
+        adaptadorFavoritos.sombra = sombra
+        adaptadorFavoritos.tamanho = tamanhoDoIcone()
+        adaptadorApps.tamanho = tamanhoDoIcone()
+    }
 
     private fun abrirGaveta(focarBusca: Boolean) {
         if (gaveta.visibility != View.VISIBLE) {
@@ -336,6 +443,7 @@ class InicioActivity : BaseActivity() {
     // ----- Atualização -----
 
     override fun atualizar() {
+        aplicarAparencia()
         val favs = favoritos()
         adaptadorFavoritos.trocar(favs)
         vazioFavoritos.visibility = if (favs.isEmpty() && catalogo.carregado) View.VISIBLE else View.GONE
@@ -413,13 +521,30 @@ class InicioActivity : BaseActivity() {
 
     private inner class Adaptador : BaseAdapter() {
         private var itens: List<App> = emptyList()
-        private val tamanhoIcone by lazy { dp(52) }
+
+        /** Tamanho do ícone em pixels (muda em Aparência). */
+        var tamanho = 0
+            set(valor) {
+                if (field == valor) return
+                field = valor
+                notifyDataSetChanged()
+            }
+
+        /** Sombra nos nomes, para ler sobre o papel de parede do aparelho. */
+        var sombra = false
+            set(valor) {
+                if (field == valor) return
+                field = valor
+                notifyDataSetChanged()
+            }
 
         fun trocar(novos: List<App>) {
             if (novos == itens) return
             itens = novos
             notifyDataSetChanged()
         }
+
+        fun itemOuNulo(posicao: Int): App? = itens.getOrNull(posicao)
 
         override fun getCount() = itens.size
         override fun getItem(posicao: Int) = itens[posicao]
@@ -433,7 +558,16 @@ class InicioActivity : BaseActivity() {
             val app = itens[posicao]
             nome.text = app.nome
             celula.contentDescription = app.nome
-            catalogo.icone(app, icone, tamanhoIcone)
+            celula.alpha = 1f
+            val lado = if (tamanho > 0) tamanho else dp(52)
+            val lp = icone.layoutParams
+            if (lp.width != lado) {
+                lp.width = lado
+                lp.height = lado
+                icone.layoutParams = lp
+            }
+            if (sombra) nome.setShadowLayer(dpf(3f), 0f, dpf(1f), 0xCC000000.toInt()) else nome.setShadowLayer(0f, 0f, 0f, 0)
+            catalogo.icone(app, icone, lado)
             return celula
         }
 
@@ -442,7 +576,7 @@ class InicioActivity : BaseActivity() {
             gravity = Gravity.CENTER_HORIZONTAL
             setPadding(dp(4), dp(8), dp(4), dp(8))
             background = fundoInterativo(Color.TRANSPARENT, dpf(12f), dp(2))
-            addView(ImageView(context), LinearLayout.LayoutParams(tamanhoIcone, tamanhoIcone))
+            addView(ImageView(context), LinearLayout.LayoutParams(dp(52), dp(52)))
             addView(texto(12f, linhas = 2).apply {
                 gravity = Gravity.CENTER_HORIZONTAL
                 setPadding(0, dp(6), 0, 0)

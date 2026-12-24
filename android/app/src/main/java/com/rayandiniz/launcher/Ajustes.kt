@@ -3,6 +3,36 @@ package com.rayandiniz.launcher
 import org.json.JSONArray
 import org.json.JSONObject
 
+/** Como a tela aparece: papel de parede, ícones, colunas, relógio e data. */
+data class Aparencia(
+    /** "liso", "sistema" (o papel de parede do aparelho) ou um dos fundos da ZinidTech: "grade", "brilho", "linhas". */
+    val fundo: String = FUNDO_PADRAO,
+    /** "pequeno", "medio" ou "grande". */
+    val icone: String = "medio",
+    /** 4, 5 ou 6 colunas; 0 = automático pela largura da tela. */
+    val colunas: Int = 0,
+    /** "grande", "pequeno" ou "escondido". */
+    val relogio: String = "grande",
+    val data: Boolean = true,
+) {
+    companion object {
+        const val FUNDO_PADRAO = "sistema"
+        val FUNDOS = listOf("sistema", "grade", "brilho", "linhas", "liso")
+        val ICONES = listOf("pequeno", "medio", "grande")
+        val COLUNAS = listOf(0, 4, 5, 6)
+        val RELOGIOS = listOf("grande", "pequeno", "escondido")
+
+        /** Corrige valores desconhecidos (de um arquivo antigo ou estragado) para o padrão. */
+        fun limpa(a: Aparencia) = Aparencia(
+            fundo = a.fundo.takeIf { it in FUNDOS } ?: FUNDO_PADRAO,
+            icone = a.icone.takeIf { it in ICONES } ?: "medio",
+            colunas = a.colunas.takeIf { it in COLUNAS } ?: 0,
+            relogio = a.relogio.takeIf { it in RELOGIOS } ?: "grande",
+            data = a.data,
+        )
+    }
+}
+
 /**
  * O que você organizou: favoritos (em ordem), apps escondidos e pastas.
  * É imutável: cada mudança devolve um Ajustes novo, o que facilita o Desfazer.
@@ -12,6 +42,7 @@ data class Ajustes(
     val ocultos: Set<String> = emptySet(),
     /** Nome da pasta -> apps dentro dela, na ordem em que as pastas foram criadas. */
     val pastas: Map<String, List<String>> = emptyMap(),
+    val aparencia: Aparencia = Aparencia(),
 ) {
     fun ehFavorito(chave: String) = chave in favoritos
 
@@ -30,6 +61,20 @@ data class Ajustes(
         lista.add(destino, chave)
         return copy(favoritos = lista)
     }
+
+    /** Põe o favorito na posição dada (usado ao arrastar o ícone na tela inicial). */
+    fun moverFavoritoPara(chave: String, posicao: Int): Ajustes {
+        val i = favoritos.indexOf(chave)
+        if (i < 0) return this
+        val destino = posicao.coerceIn(0, favoritos.size - 1)
+        if (destino == i) return this
+        val lista = favoritos.toMutableList()
+        lista.removeAt(i)
+        lista.add(destino, chave)
+        return copy(favoritos = lista)
+    }
+
+    fun comAparencia(nova: Aparencia) = copy(aparencia = Aparencia.limpa(nova))
 
     /** Esconder tira dos favoritos, para o app sumir de toda a tela. */
     fun esconder(chave: String) = copy(ocultos = ocultos + chave, favoritos = favoritos - chave)
@@ -83,6 +128,12 @@ data class Ajustes(
             .put("favoritos", JSONArray(favoritos))
             .put("ocultos", JSONArray(ocultos.sorted()))
             .put("pastas", pastasJson)
+            .put("aparencia", JSONObject()
+                .put("fundo", aparencia.fundo)
+                .put("icone", aparencia.icone)
+                .put("colunas", aparencia.colunas)
+                .put("relogio", aparencia.relogio)
+                .put("data", aparencia.data))
             .toString(2)
     }
 
@@ -115,10 +166,20 @@ data class Ajustes(
                         pastas[limpo] = lista(obj.optJSONArray(nome)).distinct()
                     }
                 }
+                val ap = json.optJSONObject("aparencia")
+                val padrao = Aparencia()
+                val aparencia = if (ap == null) padrao else Aparencia.limpa(Aparencia(
+                    fundo = ap.optString("fundo", padrao.fundo),
+                    icone = ap.optString("icone", padrao.icone),
+                    colunas = ap.optInt("colunas", padrao.colunas),
+                    relogio = ap.optString("relogio", padrao.relogio),
+                    data = ap.optBoolean("data", padrao.data),
+                ))
                 Ajustes(
                     favoritos = lista(json.optJSONArray("favoritos")).distinct(),
                     ocultos = lista(json.optJSONArray("ocultos")).toSet(),
                     pastas = pastas,
+                    aparencia = aparencia,
                 )
             } catch (e: Exception) {
                 null
