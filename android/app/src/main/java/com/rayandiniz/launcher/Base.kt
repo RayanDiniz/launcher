@@ -5,6 +5,8 @@ import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
+import android.view.WindowManager
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -83,6 +85,7 @@ abstract class BaseActivity : Activity() {
 
     override fun onStart() {
         super.onStart()
+        aplicarFundo()
         catalogo.ouvir(ouvinte)
         if (catalogo.carregado) atualizar()
         catalogo.carregar()
@@ -113,7 +116,34 @@ abstract class BaseActivity : Activity() {
 
     protected fun salvar(novo: Ajustes) {
         armazem.salvar(novo)
+        aplicarFundo()
         atualizar()
+    }
+
+    // ----- Papel de parede -----
+
+    private var fundoAplicado: String? = null
+
+    /** Fundo em uso. Na TV não há papel de parede do aparelho, então "sistema" vira o da ZinidTech. */
+    protected val fundoAtual: String
+        get() = ajustes.aparencia.fundo.let { if (ehTv && it == "sistema") "grade" else it }
+
+    protected val comPapelDeParede: Boolean get() = fundoAtual == "sistema"
+
+    private fun aplicarFundo() {
+        val f = fundoAtual
+        if (f == fundoAplicado) return
+        fundoAplicado = f
+        if (f == "sistema") {
+            // Mostra o papel de parede do aparelho por trás, um pouco escurecido para os nomes continuarem legíveis.
+            window.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+            window.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER)
+            raiz.background = ColorDrawable(0x73101114)
+        } else {
+            window.clearFlags(WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER)
+            window.setBackgroundDrawable(ColorDrawable(Cores.FUNDO))
+            raiz.background = if (f == "liso") ColorDrawable(Cores.FUNDO) else FundoZinid(f, dpf(1f))
+        }
     }
 
     /** Muda os ajustes e mostra o aviso com Desfazer, que volta ao que era antes. */
@@ -262,6 +292,7 @@ abstract class BaseActivity : Activity() {
     /** Menu de ajustes: apps escondidos, pastas, tela inicial, exportar, importar e sobre. */
     protected fun abrirAjustes() {
         val itens = mutableListOf<Pair<String, () -> Unit>>()
+        itens += "Aparência" to { abrirAparencia() }
         itens += "Apps escondidos (${ajustes.ocultos.size})" to { appsEscondidos() }
         if (!ehTv) itens += "Pastas (${ajustes.pastas.size})" to { gerenciarPastas() }
         itens += "Escolher a tela inicial" to { catalogo.escolherTelaInicial(this) }
@@ -270,6 +301,63 @@ abstract class BaseActivity : Activity() {
         itens += "Sobre" to { sobre() }
         mostrar(dialogo().setTitle("Ajustes").setItems(itens.map { it.first }.toTypedArray()) { _, i -> itens[i].second() })
     }
+
+    /** Papel de parede, tamanho dos ícones, colunas, relógio e data. Na TV, só o papel de parede. */
+    protected fun abrirAparencia() {
+        val ap = ajustes.aparencia
+        val itens = mutableListOf<Pair<String, () -> Unit>>()
+        itens += "Papel de parede: ${nomeDoFundo(fundoAtual)}" to { escolherFundo() }
+        if (comPapelDeParede) itens += "Trocar o papel de parede do aparelho" to { trocarPapelDoAparelho() }
+        if (!ehTv) {
+            itens += "Tamanho dos ícones: ${nomeDoIcone(ap.icone)}" to {
+                escolher("Tamanho dos ícones", Aparencia.ICONES, ap.icone, ::nomeDoIcone) {
+                    salvar(ajustes.comAparencia(ajustes.aparencia.copy(icone = it)))
+                }
+            }
+            itens += "Colunas: ${nomeDasColunas(ap.colunas)}" to {
+                escolher("Colunas", Aparencia.COLUNAS, ap.colunas, ::nomeDasColunas) {
+                    salvar(ajustes.comAparencia(ajustes.aparencia.copy(colunas = it)))
+                }
+            }
+            itens += "Relógio: ${nomeDoRelogio(ap.relogio)}" to {
+                escolher("Relógio", Aparencia.RELOGIOS, ap.relogio, ::nomeDoRelogio) {
+                    salvar(ajustes.comAparencia(ajustes.aparencia.copy(relogio = it)))
+                }
+            }
+            itens += (if (ap.data) "Esconder a data" else "Mostrar a data") to {
+                salvar(ajustes.comAparencia(ajustes.aparencia.copy(data = !ap.data)))
+            }
+        }
+        mostrar(dialogo().setTitle("Aparência").setItems(itens.map { it.first }.toTypedArray()) { _, i -> itens[i].second() })
+    }
+
+    private fun escolherFundo() {
+        val opcoes = Aparencia.FUNDOS.filter { !(ehTv && it == "sistema") }
+        escolher("Papel de parede", opcoes, fundoAtual, ::nomeDoFundo) {
+            salvar(ajustes.comAparencia(ajustes.aparencia.copy(fundo = it)))
+        }
+    }
+
+    /** Abre a tela do Android para escolher o papel de parede do aparelho. */
+    private fun trocarPapelDoAparelho() {
+        try {
+            startActivity(Intent.createChooser(Intent(Intent.ACTION_SET_WALLPAPER), "Papel de parede"))
+        } catch (e: Exception) {
+            Toast.makeText(this, "Este aparelho não tem um app para trocar o papel de parede.", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun <T> escolher(titulo: String, opcoes: List<T>, atual: T, nome: (T) -> String, aoEscolher: (T) -> Unit) {
+        mostrar(dialogo().setTitle(titulo)
+            .setSingleChoiceItems(opcoes.map(nome).toTypedArray(), opcoes.indexOf(atual)) { d, i ->
+                d.dismiss()
+                if (opcoes[i] != atual) aoEscolher(opcoes[i])
+            })
+    }
+
+    private fun nomeDoIcone(v: String) = when (v) { "pequeno" -> "Pequeno"; "grande" -> "Grande"; else -> "Médio" }
+    private fun nomeDasColunas(v: Int) = if (v == 0) "Automático" else "$v colunas"
+    private fun nomeDoRelogio(v: String) = when (v) { "pequeno" -> "Pequeno"; "escondido" -> "Escondido"; else -> "Grande" }
 
     private fun appsEscondidos() {
         val porChave = catalogo.apps.associateBy { it.chave }

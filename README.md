@@ -45,6 +45,9 @@ Downloader ou passar por pendrive. Só existe versão Android, porque tela inici
 
 **Celular**
 - Tela inicial com relógio, data e seus apps favoritos. Toque no relógio para abrir os alarmes.
+- **Papel de parede:** o do seu aparelho (um pouco escurecido para os nomes continuarem legíveis) ou um dos 3 da ZinidTech: Grade, Brilho e Linhas.
+- **Aparência:** segure num lugar vazio da tela inicial (ou vá em Ajustes > Aparência) para escolher o papel de parede, o tamanho dos ícones (pequeno, médio ou grande), as colunas (4, 5, 6 ou automático), o relógio (grande, pequeno ou escondido) e se a data aparece.
+- **Arrastar favoritos:** segure um favorito e arraste para mudar a ordem. Segure e solte no mesmo lugar para ver as opções.
 - Deslize para cima (ou toque em ▦) para ver todos os apps, com busca sem ligar para acento: "camera" acha "Câmera".
 - Categorias automáticas: Comunicação, Social, Internet, Fotos e câmera, Vídeo, Música e áudio, Jogos, Mapas e transporte, Notícias, Produtividade, Ferramentas e Outros.
 - Pastas suas: toque em **+ Pasta** ou segure um app e escolha Mover para pasta. Segure a pasta para renomear ou apagar.
@@ -53,13 +56,14 @@ Downloader ou passar por pendrive. Só existe versão Android, porque tela inici
 
 **TV**
 - Linha de favoritos e grade grande com todos os apps, feitas para o controle remoto. O card com foco ganha borda vermelha.
+- Papel de parede da ZinidTech (Grade, Brilho, Linhas ou liso), em Ajustes > Aparência.
 - Mostra o banner de TV de cada app; quem não tem banner aparece com o ícone e o nome.
 - Segure OK (ou aperte Menu) num app para Favoritar, mudar a ordem, Esconder, ver as Informações ou Desinstalar.
 
 **Nos dois**
 - Tema escuro com o vermelho da ZinidTech e a letra Inter.
 - Leve: nenhuma biblioteca extra, nenhum serviço rodando em segundo plano, ícones guardados na memória para voltar na hora.
-- Exportar e Importar os ajustes num arquivo `.json`, para levar para outro aparelho.
+- Exportar e Importar os ajustes (inclusive a aparência) num arquivo `.json`, para levar para outro aparelho.
 - Sem internet, sem anúncios, sem conta e sem coleta de dados. A lista de apps e os ajustes ficam só no aparelho.
 
 ## Estrutura
