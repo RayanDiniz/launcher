@@ -44,6 +44,23 @@ else
   adb shell input swipe 540 1900 540 700 120; sleep 2
   adb shell input tap 540 330; adb shell input text "con"; foto 5-busca
   adb shell input keyevent KEYCODE_HOME; foto 6-inicio-favorito
+
+  # Versão 2: favoritos cheios, papel de parede da ZinidTech e arrastar.
+  adb shell cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER \
+    | tr -d '\r' | grep "/" > /tmp/componentes.txt || true
+  adb exec-out run-as "$PACOTE" cat shared_prefs/inicio.xml > /tmp/prefs.xml 2>/dev/null || true
+  for fundo in grade brilho linhas sistema; do
+    python3 scripts/ajustes-teste.py /tmp/prefs.xml /tmp/componentes.txt "$fundo" /tmp/novo.xml >> "capturas/$TELA-log.txt"
+    adb shell am force-stop "$PACOTE"
+    adb shell "run-as $PACOTE sh -c 'cat > shared_prefs/inicio.xml'" < /tmp/novo.xml
+    adb shell input keyevent KEYCODE_HOME
+    foto "7-fundo-$fundo" 4
+  done
+  # Arrasta o primeiro favorito para o terceiro lugar.
+  adb shell input draganddrop 160 800 760 800 1500 || true
+  foto 8-arrastado 3
+  # Segurar num lugar vazio abre a aparência.
+  adb shell input swipe 540 1500 540 1500 1200; foto 9-aparencia 2
 fi
 
 adb shell dumpsys activity activities | grep -E "mResumedActivity|topResumedActivity" >> "capturas/$TELA-log.txt" 2>&1 || true

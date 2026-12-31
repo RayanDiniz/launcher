@@ -76,4 +76,23 @@ class AjustesTest {
         assertEquals(Ajustes(), Ajustes.deJson("estragado"))
         assertEquals(listOf(a), Ajustes.deJson("""{"favoritos":["com.a/.Main","lixo"]}""").favoritos)
     }
+
+    @Test
+    fun moverFavoritoParaPosicao() {
+        val x = Ajustes(favoritos = listOf(a, b, c))
+        assertEquals(listOf(b, c, a), x.moverFavoritoPara(a, 2).favoritos)
+        assertEquals(listOf(c, a, b), x.moverFavoritoPara(c, 0).favoritos)
+        assertEquals(listOf(a, b, c), x.moverFavoritoPara(b, 1).favoritos)
+        assertEquals(listOf(b, c, a), x.moverFavoritoPara(a, 99).favoritos)
+    }
+
+    @Test
+    fun aparenciaIdaEVoltaECorrigeValoresDesconhecidos() {
+        val x = Ajustes().comAparencia(Aparencia("sistema", "grande", 6, "pequeno", false))
+        assertEquals(x, Ajustes.deJsonOuNulo(x.paraJson()))
+        val estranho = Ajustes().comAparencia(Aparencia("xadrez", "gigante", 9, "digital", true))
+        assertEquals(Aparencia(), estranho.aparencia)
+        // Arquivo da versão 1, sem aparência: fica o padrão.
+        assertEquals(Aparencia(), Ajustes.deJson("""{"favoritos":[]}""").aparencia)
+    }
 }
