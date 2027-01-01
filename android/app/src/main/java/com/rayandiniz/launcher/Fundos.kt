@@ -14,19 +14,21 @@ import kotlin.math.max
 
 /** Nome que aparece no menu para cada fundo. */
 fun nomeDoFundo(fundo: String): String = when (fundo) {
+    "upaon" -> "Upaon (o degradê do sistema)"
     "sistema" -> "O papel de parede do aparelho"
     "grade" -> "ZinidTech Grade"
     "brilho" -> "ZinidTech Brilho"
     "linhas" -> "ZinidTech Linhas"
-    else -> "Liso escuro"
+    else -> "Liso"
 }
 
 /**
- * Os papéis de parede da ZinidTech, desenhados pelo próprio app (não ocupam espaço em imagem
- * e ficam nítidos em qualquer tela). Sempre escuros, com um só destaque vermelho.
+ * Os fundos desenhados pelo próprio app (não ocupam espaço em imagem e ficam nítidos em qualquer tela).
+ * Todos partem do degradê do Upaon no tema em uso (claro ou escuro); Grade, Brilho e Linhas
+ * põem por cima os desenhos da ZinidTech, com um só destaque vermelho.
  * @param dp quantos pixels tem 1 dp nesta tela.
  */
-class FundoZinid(private val tipo: String, private val dp: Float) : Drawable() {
+class FundoZinid(private val tipo: String, private val dp: Float, private val p: Paleta = Tema.atual) : Drawable() {
 
     private val base = Paint()
     private val brilho1 = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -34,12 +36,12 @@ class FundoZinid(private val tipo: String, private val dp: Float) : Drawable() {
     private val traco = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = 2f * dp
-        color = 0x0FFFFFFF
+        color = Tema.comOpacidade(p.texto, if (p.escuro) 0x10 else 0x14)
     }
     private val tracoVermelho = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = 2f * dp
-        color = 0x66E32636
+        color = Tema.comOpacidade(p.marca, 0x66)
     }
     private val caixa = RectF()
 
@@ -47,15 +49,22 @@ class FundoZinid(private val tipo: String, private val dp: Float) : Drawable() {
         super.onBoundsChange(b)
         val w = b.width().toFloat()
         val h = b.height().toFloat()
-        base.shader = LinearGradient(0f, 0f, 0f, h, 0xFF1C1D23.toInt(), Cores.FUNDO, Shader.TileMode.CLAMP)
+        val cor = if (tipo == "liso") p.fundoTopo else p.fundoBase
+        base.shader = LinearGradient(0f, 0f, 0f, h, p.fundoTopo, cor, Shader.TileMode.CLAMP)
         val r = max(w, h)
+        val forte = if (p.escuro) 0x59 else 0x33
+        val fraco = if (p.escuro) 0x2E else 0x1F
         when (tipo) {
             "brilho" -> {
-                brilho1.shader = RadialGradient(w * 0.1f, h * 0.95f, r * 0.75f, 0x59E32636, 0x00E32636, Shader.TileMode.CLAMP)
-                brilho2.shader = RadialGradient(w * 0.95f, h * 0.05f, r * 0.55f, 0x1FE32636, 0x00E32636, Shader.TileMode.CLAMP)
+                brilho1.shader = RadialGradient(w * 0.1f, h * 0.95f, r * 0.75f, Tema.comOpacidade(p.marca, forte), Tema.comOpacidade(p.marca, 0), Shader.TileMode.CLAMP)
+                brilho2.shader = RadialGradient(w * 0.95f, h * 0.05f, r * 0.55f, Tema.comOpacidade(p.destaque, fraco), Tema.comOpacidade(p.destaque, 0), Shader.TileMode.CLAMP)
+            }
+            "grade", "linhas" -> {
+                brilho1.shader = RadialGradient(w * 1.0f, 0f, r * 0.6f, Tema.comOpacidade(p.marca, fraco), Tema.comOpacidade(p.marca, 0), Shader.TileMode.CLAMP)
+                brilho2.shader = null
             }
             else -> {
-                brilho1.shader = RadialGradient(w * 1.0f, 0f, r * 0.6f, 0x2EE32636, 0x00E32636, Shader.TileMode.CLAMP)
+                brilho1.shader = null
                 brilho2.shader = null
             }
         }
@@ -68,15 +77,15 @@ class FundoZinid(private val tipo: String, private val dp: Float) : Drawable() {
             "grade" -> desenharGrade(c, b)
             "linhas" -> desenharLinhas(c, b)
         }
-        c.drawRect(b, brilho1)
+        if (brilho1.shader != null) c.drawRect(b, brilho1)
         if (brilho2.shader != null) c.drawRect(b, brilho2)
     }
 
-    /** Quadrados arredondados como os do ícone do Início, bem apagados, com alguns em vermelho. */
+    /** Quadrados arredondados como os ícones do Upaon, bem apagados, com alguns em vermelho. */
     private fun desenharGrade(c: Canvas, b: Rect) {
         val passo = 64f * dp
         val lado = 22f * dp
-        val raio = 6f * dp
+        val raio = lado * 16f / 60f
         var linha = 0
         var y = b.top + passo * 0.6f
         while (y < b.bottom) {

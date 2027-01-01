@@ -2,37 +2,107 @@ package com.rayandiniz.launcher
 
 import android.content.Context
 import android.content.res.ColorStateList
+import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.StateListDrawable
-import android.text.SpannableString
-import android.text.Spanned
 import android.text.TextUtils
-import android.text.style.ForegroundColorSpan
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
 
-/** Cores do padrão visual dos apps da ZinidTech (zinidtech-apps/padrao/PADRAO-VISUAL.md). */
-object Cores {
-    const val FUNDO = 0xFF101114.toInt()
-    const val PAINEL = 0xFF17181D.toInt()
-    const val SUPERFICIE = 0xFF202127.toInt()
-    const val SUPERFICIE_ALTA = 0xFF2A2B32.toInt()
-    const val BORDA = 0xFF303139.toInt()
-    const val BRANCO = Color.WHITE
-    const val CINZA = 0xFFA1A1AA.toInt()
-    const val CINZA_FRACO = 0xFF71717A.toInt()
-    const val VERMELHO = 0xFFE32636.toInt()
-    const val VERMELHO_ESCURO = 0xFFC91D2B.toInt()
-    const val VERMELHO_SUAVE = 0x33E32636
+/**
+ * As cores do Upaon, o sistema da ZinidTech (upaon-os, libs/libtela/src/tema.rs e docs/24-temas.md).
+ * O azul-maré é o único destaque; o vermelho da marca fica só em detalhes. O claro é o padrão, como no Upaon.
+ */
+class Paleta(
+    val escuro: Boolean,
+    /** O fundo da tela, num degradê do topo para a base. */
+    val fundoTopo: Int,
+    val fundoBase: Int,
+    /** Painéis e a busca. */
+    val superficie: Int,
+    /** Um nível acima: cards, menus, avisos. */
+    val elevada: Int,
+    /** Botões e pílulas. */
+    val controle: Int,
+    val controleForte: Int,
+    /** Campos de texto. */
+    val campo: Int,
+    val texto: Int,
+    val textoSuave: Int,
+    val textoApagado: Int,
+    val borda: Int,
+    /** O azul-maré: foco, seleção e botão principal. */
+    val destaque: Int,
+    val sobreDestaque: Int,
+    /** O vermelho da ZinidTech. */
+    val marca: Int,
+    /** A barra de baixo, já com a opacidade do Upaon (o fundo aparece um pouco atrás). */
+    val barra: Int,
+)
+
+object Tema {
+    val CLARO = Paleta(
+        escuro = false,
+        fundoTopo = 0xFFF3F5F7.toInt(), fundoBase = 0xFFE6E9ED.toInt(),
+        superficie = 0xFFFAFBFC.toInt(), elevada = 0xFFFFFFFF.toInt(),
+        controle = 0xFFEDEFF2.toInt(), controleForte = 0xFFE1E5EA.toInt(), campo = 0xFFFFFFFF.toInt(),
+        texto = 0xFF1A1D22.toInt(), textoSuave = 0xFF5B626C.toInt(), textoApagado = 0xFF9AA0A8.toInt(),
+        borda = 0xFFD8DCE1.toInt(),
+        destaque = 0xFF2566C8.toInt(), sobreDestaque = 0xFFFFFFFF.toInt(),
+        marca = 0xFFE32636.toInt(),
+        barra = comOpacidade(0xF5F6F8, 214),
+    )
+
+    val ESCURO = Paleta(
+        escuro = true,
+        fundoTopo = 0xFF191C21.toInt(), fundoBase = 0xFF101216.toInt(),
+        superficie = 0xFF1E2126.toInt(), elevada = 0xFF262A30.toInt(),
+        controle = 0xFF2B2F36.toInt(), controleForte = 0xFF353A42.toInt(), campo = 0xFF15171B.toInt(),
+        texto = 0xFFE4E7EB.toInt(), textoSuave = 0xFF9AA2AD.toInt(), textoApagado = 0xFF6B727C.toInt(),
+        borda = 0xFF2E333A.toInt(),
+        destaque = 0xFF5A9BF0.toInt(), sobreDestaque = 0xFF0F1722.toInt(),
+        marca = 0xFFE32636.toInt(),
+        barra = comOpacidade(0x111317, 222),
+    )
+
+    /** As cores dos ícones de letra, as mesmas da tela inicial do Upaon no celular (sistema/vitral/src/movel.rs). */
+    val CORES_DOS_ICONES = intArrayOf(
+        0xFF2566C8.toInt(), 0xFF1F9D8A.toInt(), 0xFFD9822B.toInt(),
+        0xFF8A4FD1.toInt(), 0xFFC8484F.toInt(), 0xFF3C8D3F.toInt(),
+    )
+
+    /** A paleta em uso. Troca quando a tela abre ou quando você muda o tema em Aparência. */
+    @Volatile var atual: Paleta = CLARO
+
+    fun comOpacidade(rgb: Int, opacidade: Int): Int = (opacidade shl 24) or (rgb and 0xFFFFFF)
+
+    /** "claro", "escuro" ou "sistema" (segue o modo escuro do Android). */
+    fun escolher(contexto: Context, tema: String): Paleta = when (tema) {
+        "escuro" -> ESCURO
+        "sistema" -> {
+            val noite = contexto.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
+            if (noite == Configuration.UI_MODE_NIGHT_YES) ESCURO else CLARO
+        }
+        else -> CLARO
+    }
+
+    /** A cor do ícone de letra de um app: a soma dos bytes do nome, como no Upaon, para cada app ter a sua. */
+    fun corDoIcone(nome: String): Int {
+        val soma = nome.toByteArray(Charsets.UTF_8).sumOf { it.toInt() and 0xFF }
+        return CORES_DOS_ICONES[soma % CORES_DOS_ICONES.size]
+    }
+
+    /** O raio do quadrado dos ícones do Upaon: 16 de 60 pontos. */
+    fun raioDoIcone(lado: Int): Float = lado * 16f / 60f
 }
 
-/** Inter, que vai junto com o app e funciona sem internet. */
+/** Inter, a fonte do Upaon, que vai junto com o app e funciona sem internet. */
 object Fontes {
     @Volatile private var carregadas = false
     lateinit var regular: Typeface; private set
@@ -62,13 +132,6 @@ object Fontes {
 fun Context.dp(valor: Int): Int = (valor * resources.displayMetrics.density + 0.5f).toInt()
 fun Context.dpf(valor: Float): Float = valor * resources.displayMetrics.density
 
-/** Título com o ponto vermelho da marca: "Apps." */
-fun tituloComPonto(texto: String): CharSequence {
-    val s = SpannableString("$texto.")
-    s.setSpan(ForegroundColorSpan(Cores.VERMELHO), s.length - 1, s.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-    return s
-}
-
 fun fundo(cor: Int, raio: Float, borda: Int = 0, corBorda: Int = Color.TRANSPARENT): GradientDrawable =
     GradientDrawable().apply {
         shape = GradientDrawable.RECTANGLE
@@ -78,15 +141,16 @@ fun fundo(cor: Int, raio: Float, borda: Int = 0, corBorda: Int = Color.TRANSPARE
     }
 
 /**
- * Fundo que reage ao toque e ao foco do controle remoto:
- * parado = cor dada; tocado = superfície alta; com foco ou selecionado = borda vermelha.
+ * Fundo que reage ao toque e ao foco do controle, como no Upaon: o foco é um contorno azul-maré
+ * de 3 dp (nunca só uma cor), e o toque escurece um pouco.
  */
 fun Context.fundoInterativo(cor: Int, raio: Float, bordaFoco: Int = dp(3)): Drawable {
-    val foco = fundo(Cores.SUPERFICIE_ALTA, raio, bordaFoco, Cores.VERMELHO)
+    val p = Tema.atual
+    val foco = fundo(if (Color.alpha(cor) == 0) Color.TRANSPARENT else p.elevada, raio, bordaFoco, p.destaque)
     return StateListDrawable().apply {
         addState(intArrayOf(android.R.attr.state_focused), foco)
         addState(intArrayOf(android.R.attr.state_selected), foco)
-        addState(intArrayOf(android.R.attr.state_pressed), fundo(Cores.SUPERFICIE_ALTA, raio))
+        addState(intArrayOf(android.R.attr.state_pressed), fundo(Tema.comOpacidade(p.controleForte, 0xE6), raio))
         addState(intArrayOf(), fundo(cor, raio))
     }
 }
@@ -94,7 +158,7 @@ fun Context.fundoInterativo(cor: Int, raio: Float, bordaFoco: Int = dp(3)): Draw
 fun Context.texto(
     tamanhoSp: Float,
     fonte: Typeface = Fontes.regular,
-    cor: Int = Cores.BRANCO,
+    cor: Int = Tema.atual.texto,
     linhas: Int = 1,
 ): TextView = TextView(this).apply {
     setTextSize(TypedValue.COMPLEX_UNIT_SP, tamanhoSp)
@@ -107,11 +171,17 @@ fun Context.texto(
     }
 }
 
-/** Botão redondo de ícone, com 48 dp (toque mínimo do padrão). */
+/** O rótulo de uma seção, como "Abertos" e "Apps" na tela inicial do Upaon. */
+fun Context.rotuloDeSecao(titulo: String): TextView = texto(13f, Fontes.semi, Tema.atual.textoSuave).apply {
+    text = titulo
+    setPadding(dp(4), dp(20), 0, dp(10))
+}
+
+/** Botão redondo de ícone, com 48 dp (o alvo de toque do Upaon é 44). */
 fun Context.botaoIcone(icone: Int, descricao: String, aoTocar: (View) -> Unit): ImageView =
     ImageView(this).apply {
         setImageResource(icone)
-        imageTintList = ColorStateList.valueOf(Cores.BRANCO)
+        imageTintList = ColorStateList.valueOf(Tema.atual.texto)
         contentDescription = descricao
         scaleType = ImageView.ScaleType.CENTER
         background = fundoInterativo(Color.TRANSPARENT, dpf(24f), dp(2))
@@ -122,17 +192,16 @@ fun Context.botaoIcone(icone: Int, descricao: String, aoTocar: (View) -> Unit): 
         minimumHeight = dp(48)
     }
 
-/** Pílula (chip) de categoria ou pasta. Selecionada: borda vermelha e fundo vermelho suave. */
-fun Context.chip(texto: String, selecionado: Boolean): TextView = texto(14f, Fontes.semi).apply {
-    text = texto
-    gravity = Gravity.CENTER
-    setPadding(dp(16), 0, dp(16), 0)
-    minHeight = dp(40)
-    isFocusable = true
-    isClickable = true
-    background = if (selecionado) {
-        fundo(Cores.VERMELHO_SUAVE, dpf(20f), dp(1), Cores.VERMELHO)
-    } else {
-        fundoInterativo(Cores.SUPERFICIE, dpf(20f), dp(2))
+/** Pílula de categoria ou pasta. Escolhida: azul-maré, como a seleção no Upaon. */
+fun Context.chip(texto: String, selecionado: Boolean): TextView {
+    val p = Tema.atual
+    return texto(14f, Fontes.semi, if (selecionado) p.sobreDestaque else p.texto).apply {
+        text = texto
+        gravity = Gravity.CENTER
+        setPadding(dp(16), 0, dp(16), 0)
+        minHeight = dp(40)
+        isFocusable = true
+        isClickable = true
+        background = if (selecionado) fundo(p.destaque, dpf(20f)) else fundoInterativo(p.controle, dpf(20f), dp(2))
     }
 }

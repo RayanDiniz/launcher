@@ -17,6 +17,7 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowInsets
+import android.view.WindowInsetsController
 import android.widget.Button
 import android.widget.EditText
 import android.widget.FrameLayout
@@ -54,6 +55,8 @@ abstract class BaseActivity : Activity() {
     protected lateinit var raiz: FrameLayout
 
     private val ouvinte: () -> Unit = { atualizar() }
+    /** A paleta com que esta tela foi montada. Se o tema mudar, a tela é montada de novo. */
+    protected lateinit var paleta: Paleta
     private var aviso: View? = null
     private val tempo = Handler(Looper.getMainLooper())
 
@@ -77,14 +80,22 @@ abstract class BaseActivity : Activity() {
         super.onCreate(estado)
         Fontes.iniciar(this)
         armazem = Armazem(this)
+        Tema.atual = Tema.escolher(this, ajustes.aparencia.tema)
+        paleta = Tema.atual
         catalogo = Catalogo.de(this, ehTv)
-        raiz = FrameLayout(this).apply { setBackgroundColor(Cores.FUNDO) }
+        raiz = FrameLayout(this).apply { setBackgroundColor(paleta.fundoTopo) }
         setContentView(raiz)
         telaInteira()
     }
 
     override fun onStart() {
         super.onStart()
+        // O tema "sistema" segue o modo escuro do Android, que pode ter mudado com a tela fechada.
+        if (Tema.escolher(this, ajustes.aparencia.tema) !== paleta) {
+            recreate()
+            return
+        }
+        Tema.atual = paleta
         aplicarFundo()
         catalogo.ouvir(ouvinte)
         if (catalogo.carregado) atualizar()
@@ -107,26 +118,63 @@ abstract class BaseActivity : Activity() {
             window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
                 View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
         }
-        raiz.setOnApplyWindowInsetsListener { v, insets: WindowInsets ->
-            v.setPadding(insets.systemWindowInsetLeft, insets.systemWindowInsetTop,
+        iconesDasBarras()
+        raiz.setOnApplyWindowInsetsListener { _, insets: WindowInsets ->
+            margens(insets.systemWindowInsetLeft, insets.systemWindowInsetTop,
                 insets.systemWindowInsetRight, insets.systemWindowInsetBottom)
             insets
         }
     }
 
+    /** Afasta a tela das barras do sistema. O celular deixa a barra de baixo ir até a borda. */
+    protected open fun margens(esquerda: Int, topo: Int, direita: Int, baixo: Int) {
+        raiz.setPadding(esquerda, topo, direita, baixo)
+    }
+
+    /**
+     * No tema claro, os ícones da barra de status e da barra de navegação do Android ficam escuros,
+     * como a barra de status do Upaon.
+     */
+    @Suppress("DEPRECATION")
+    private fun iconesDasBarras() {
+        val claro = !paleta.escuro
+        if (Build.VERSION.SDK_INT >= 30) {
+            val mascara = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+            window.insetsController?.setSystemBarsAppearance(if (claro) mascara else 0, mascara)
+        } else if (Build.VERSION.SDK_INT >= 23) {
+            var flags = window.decorView.systemUiVisibility
+            flags = if (claro) flags or View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR else flags and View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR.inv()
+            if (Build.VERSION.SDK_INT >= 26) {
+                flags = if (claro) flags or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR else flags and View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR.inv()
+            }
+            window.decorView.systemUiVisibility = flags
+        }
+    }
+
     protected fun salvar(novo: Ajustes) {
+        val temaAntes = ajustes.aparencia.tema
         armazem.salvar(novo)
+        if (novo.aparencia.tema != temaAntes && Tema.escolher(this, novo.aparencia.tema) !== paleta) {
+            recreate()
+            return
+        }
         aplicarFundo()
         atualizar()
+    }
+
+    /** Abre o app e guarda ele nos recentes (a tela mostra quando você voltar). */
+    protected fun abrirApp(app: App, origem: View?) {
+        catalogo.abrir(this, app, origem)
+        armazem.salvar(ajustes.registrarRecente(app.chave))
     }
 
     // ----- Papel de parede -----
 
     private var fundoAplicado: String? = null
 
-    /** Fundo em uso. Na TV não há papel de parede do aparelho, então "sistema" vira o da ZinidTech. */
+    /** Fundo em uso. Na TV não há papel de parede do aparelho, então "sistema" vira o degradê do Upaon. */
     protected val fundoAtual: String
-        get() = ajustes.aparencia.fundo.let { if (ehTv && it == "sistema") "grade" else it }
+        get() = ajustes.aparencia.fundo.let { if (ehTv && it == "sistema") "upaon" else it }
 
     protected val comPapelDeParede: Boolean get() = fundoAtual == "sistema"
 
@@ -138,11 +186,12 @@ abstract class BaseActivity : Activity() {
             // Mostra o papel de parede do aparelho por trás, um pouco escurecido para os nomes continuarem legíveis.
             window.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
             window.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER)
-            raiz.background = ColorDrawable(0x73101114)
+            // Um véu da cor do tema, para os nomes continuarem fáceis de ler.
+            raiz.background = ColorDrawable(Tema.comOpacidade(paleta.fundoTopo, if (paleta.escuro) 0x73 else 0x80))
         } else {
             window.clearFlags(WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER)
-            window.setBackgroundDrawable(ColorDrawable(Cores.FUNDO))
-            raiz.background = if (f == "liso") ColorDrawable(Cores.FUNDO) else FundoZinid(f, dpf(1f))
+            window.setBackgroundDrawable(ColorDrawable(paleta.fundoTopo))
+            raiz.background = FundoZinid(f, dpf(1f), paleta)
         }
     }
 
@@ -160,7 +209,7 @@ abstract class BaseActivity : Activity() {
         val barra = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            background = fundo(Cores.SUPERFICIE_ALTA, dpf(12f))
+            background = fundo(paleta.elevada, dpf(12f), dp(1), paleta.borda)
             setPadding(dp(16), dp(4), dp(4), dp(4))
             elevation = dpf(6f)
         }
@@ -171,7 +220,7 @@ abstract class BaseActivity : Activity() {
                 text = "Desfazer"
                 isAllCaps = false
                 typeface = Fontes.semi
-                setTextColor(Cores.VERMELHO)
+                setTextColor(paleta.destaque)
                 background = fundoInterativo(Color.TRANSPARENT, dpf(18f), dp(2))
                 minHeight = dp(48)
                 setOnClickListener {
@@ -184,30 +233,35 @@ abstract class BaseActivity : Activity() {
             barra.minimumHeight = dp(48)
         }
         val lp = FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT,
-            Gravity.BOTTOM).apply { setMargins(dp(16), 0, dp(16), dp(16)) }
+            Gravity.BOTTOM).apply { setMargins(dp(16), 0, dp(16), margemDoAviso()) }
         raiz.addView(barra, lp)
         aviso = barra
         tempo.removeCallbacksAndMessages(null)
         tempo.postDelayed({ esconderAviso() }, 5000)
     }
 
+    /** Quanto o aviso fica acima da borda de baixo. O celular põe acima da barra de busca. */
+    protected open fun margemDoAviso(): Int = dp(16)
+
     private fun esconderAviso() {
         aviso?.let { raiz.removeView(it) }
         aviso = null
     }
 
-    // ----- Caixas de diálogo no tema escuro -----
+    // ----- Caixas de diálogo no tema do Upaon (claro ou escuro) -----
 
     protected fun dialogo(): AlertDialog.Builder =
-        AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+        AlertDialog.Builder(this,
+            if (paleta.escuro) android.R.style.Theme_DeviceDefault_Dialog_Alert
+            else android.R.style.Theme_DeviceDefault_Light_Dialog_Alert)
 
     protected fun mostrar(builder: AlertDialog.Builder): AlertDialog {
         val d = builder.create()
         d.setOnShowListener {
-            d.window?.setBackgroundDrawable(fundo(Cores.PAINEL, dpf(16f)))
+            d.window?.setBackgroundDrawable(fundo(paleta.elevada, dpf(16f)))
             for (qual in intArrayOf(AlertDialog.BUTTON_POSITIVE, AlertDialog.BUTTON_NEGATIVE, AlertDialog.BUTTON_NEUTRAL)) {
                 d.getButton(qual)?.apply {
-                    setTextColor(if (qual == AlertDialog.BUTTON_POSITIVE) Cores.VERMELHO else Cores.CINZA)
+                    setTextColor(if (qual == AlertDialog.BUTTON_POSITIVE) paleta.destaque else paleta.textoSuave)
                     isAllCaps = false
                     typeface = Fontes.semi
                 }
@@ -262,8 +316,8 @@ abstract class BaseActivity : Activity() {
             setSingleLine(true)
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
             filters = arrayOf(InputFilter.LengthFilter(Ajustes.TAMANHO_MAXIMO_PASTA))
-            setTextColor(Cores.BRANCO)
-            setHintTextColor(Cores.CINZA_FRACO)
+            setTextColor(paleta.texto)
+            setHintTextColor(paleta.textoApagado)
             typeface = Fontes.regular
         }
         val caixa = FrameLayout(this).apply {
@@ -302,11 +356,21 @@ abstract class BaseActivity : Activity() {
         mostrar(dialogo().setTitle("Ajustes").setItems(itens.map { it.first }.toTypedArray()) { _, i -> itens[i].second() })
     }
 
-    /** Papel de parede, tamanho dos ícones, colunas, relógio e data. Na TV, só o papel de parede. */
+    /** Tema, papel de parede, ícones, colunas, relógio, data e recentes. Na TV, tema, papel de parede e ícones. */
     protected fun abrirAparencia() {
         val ap = ajustes.aparencia
         val itens = mutableListOf<Pair<String, () -> Unit>>()
+        itens += "Tema: ${nomeDoTema(ap.tema)}" to {
+            escolher("Tema", Aparencia.TEMAS, ap.tema, ::nomeDoTema) {
+                salvar(ajustes.comAparencia(ajustes.aparencia.copy(tema = it)))
+            }
+        }
         itens += "Papel de parede: ${nomeDoFundo(fundoAtual)}" to { escolherFundo() }
+        itens += "Ícones: ${nomeDoFormato(ap.formato)}" to {
+            escolher("Ícones", Aparencia.FORMATOS, ap.formato, ::nomeDoFormato) {
+                salvar(ajustes.comAparencia(ajustes.aparencia.copy(formato = it)))
+            }
+        }
         if (comPapelDeParede) itens += "Trocar o papel de parede do aparelho" to { trocarPapelDoAparelho() }
         if (!ehTv) {
             itens += "Tamanho dos ícones: ${nomeDoIcone(ap.icone)}" to {
@@ -326,6 +390,9 @@ abstract class BaseActivity : Activity() {
             }
             itens += (if (ap.data) "Esconder a data" else "Mostrar a data") to {
                 salvar(ajustes.comAparencia(ajustes.aparencia.copy(data = !ap.data)))
+            }
+            itens += (if (ap.recentes) "Esconder os recentes" else "Mostrar os recentes") to {
+                salvar(ajustes.comAparencia(ajustes.aparencia.copy(recentes = !ap.recentes)))
             }
         }
         mostrar(dialogo().setTitle("Aparência").setItems(itens.map { it.first }.toTypedArray()) { _, i -> itens[i].second() })
@@ -355,6 +422,12 @@ abstract class BaseActivity : Activity() {
             })
     }
 
+    private fun nomeDoTema(v: String) = when (v) { "escuro" -> "Escuro"; "sistema" -> "Igual ao do aparelho"; else -> "Claro (padrão do Upaon)" }
+    private fun nomeDoFormato(v: String) = when (v) {
+        "letras" -> "Letras coloridas do Upaon"
+        "original" -> "Originais dos apps"
+        else -> "Formato do Upaon"
+    }
     private fun nomeDoIcone(v: String) = when (v) { "pequeno" -> "Pequeno"; "grande" -> "Grande"; else -> "Médio" }
     private fun nomeDasColunas(v: Int) = if (v == 0) "Automático" else "$v colunas"
     private fun nomeDoRelogio(v: String) = when (v) { "pequeno" -> "Pequeno"; "escondido" -> "Escondido"; else -> "Grande" }
@@ -412,7 +485,7 @@ abstract class BaseActivity : Activity() {
             ""
         }
         mostrar(dialogo().setTitle(getString(R.string.app_name))
-            .setMessage("Tela inicial da ZinidTech${if (ehTv) " para TV" else ""}, versão $versao.\n\n" +
+            .setMessage("Tela inicial da ZinidTech${if (ehTv) " para TV" else ""}, versão $versao, com a cara do Upaon.\n\n" +
                 "Organiza seus apps por categoria e em pastas, com favoritos e busca.\n\n" +
                 "Sem anúncios, sem conta e sem internet. Seus ajustes ficam só neste aparelho.")
             .setPositiveButton("Ok", null))
@@ -476,7 +549,7 @@ abstract class BaseActivity : Activity() {
         }
     }
 
-    protected fun textoVazio(mensagem: String): TextView = texto(14f, cor = Cores.CINZA, linhas = 0).apply {
+    protected fun textoVazio(mensagem: String): TextView = texto(14f, cor = paleta.textoSuave, linhas = 0).apply {
         text = mensagem
         gravity = Gravity.CENTER
         setPadding(dp(24), dp(24), dp(24), dp(24))

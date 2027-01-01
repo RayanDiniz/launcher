@@ -28,12 +28,13 @@ Os dois usam o mesmo pacote `com.rayandiniz.launcher`, para ficarem na mesma pá
 | Arquivo | O que faz |
 |---|---|
 | `main/.../Organizacao.kt` | o modelo `App`, as categorias automáticas, a busca e a ordem alfabética (sem nada do Android, testado) |
-| `main/.../Ajustes.kt` | favoritos, escondidos, pastas e aparência; imutável, para o Desfazer; salva e lê em JSON (testado) |
+| `main/.../Ajustes.kt` | favoritos, escondidos, pastas, recentes e aparência; imutável, para o Desfazer; salva e lê em JSON (testado) |
 | `main/.../Catalogo.kt` | lista os apps, guarda os ícones na memória, abre apps, informações, desinstalar, escolher tela inicial |
 | `main/.../Base.kt` | o que as duas telas têm em comum: tema, aviso com Desfazer, menus, exportar e importar |
-| `main/.../Visual.kt` | cores e componentes do padrão visual da ZinidTech |
-| `main/.../Fundos.kt` | os papéis de parede da ZinidTech, desenhados pelo app (sem imagens) |
-| `celular/.../InicioActivity.kt` | a tela do celular |
+| `main/.../Visual.kt` | os temas claro e escuro do Upaon (cores de `upaon-os/libs/libtela/src/tema.rs`) e os componentes |
+| `main/.../Icones.kt` | os ícones no quadrado arredondado do Upaon e os de letra colorida |
+| `main/.../Fundos.kt` | o degradê do Upaon e os papéis de parede da ZinidTech, desenhados pelo app (sem imagens) |
+| `celular/.../InicioActivity.kt` | a tela do celular, no jeito da Edição Móvel do Upaon (`upaon-os/sistema/vitral/src/movel.rs`) |
 | `tv/.../TvActivity.kt` | a tela da TV |
 
 ## Desempenho

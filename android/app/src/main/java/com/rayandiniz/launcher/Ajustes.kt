@@ -3,32 +3,43 @@ package com.rayandiniz.launcher
 import org.json.JSONArray
 import org.json.JSONObject
 
-/** Como a tela aparece: papel de parede, ícones, colunas, relógio e data. */
+/** Como a tela aparece: tema, papel de parede, ícones, colunas, relógio, data e recentes. */
 data class Aparencia(
-    /** "liso", "sistema" (o papel de parede do aparelho) ou um dos fundos da ZinidTech: "grade", "brilho", "linhas". */
+    /** "upaon" (o degradê do Upaon), "liso", "sistema" (o papel de parede do aparelho) ou um dos fundos da ZinidTech: "grade", "brilho", "linhas". */
     val fundo: String = FUNDO_PADRAO,
     /** "pequeno", "medio" ou "grande". */
     val icone: String = "medio",
     /** 4, 5 ou 6 colunas; 0 = automático pela largura da tela. */
     val colunas: Int = 0,
     /** "grande", "pequeno" ou "escondido". */
-    val relogio: String = "grande",
+    val relogio: String = "pequeno",
     val data: Boolean = true,
+    /** "claro" (o padrão do Upaon), "escuro" ou "sistema" (segue o modo escuro do Android). */
+    val tema: String = "claro",
+    /** "upaon" (o ícone do app no quadrado arredondado do Upaon), "letras" (a inicial em cor, como no Upaon hoje) ou "original". */
+    val formato: String = "upaon",
+    /** Mostra os últimos apps abertos em cima da grade, como os "Abertos" do Upaon. */
+    val recentes: Boolean = true,
 ) {
     companion object {
-        const val FUNDO_PADRAO = "sistema"
-        val FUNDOS = listOf("sistema", "grade", "brilho", "linhas", "liso")
+        const val FUNDO_PADRAO = "upaon"
+        val FUNDOS = listOf("upaon", "sistema", "grade", "brilho", "linhas", "liso")
         val ICONES = listOf("pequeno", "medio", "grande")
         val COLUNAS = listOf(0, 4, 5, 6)
         val RELOGIOS = listOf("grande", "pequeno", "escondido")
+        val TEMAS = listOf("claro", "escuro", "sistema")
+        val FORMATOS = listOf("upaon", "letras", "original")
 
         /** Corrige valores desconhecidos (de um arquivo antigo ou estragado) para o padrão. */
         fun limpa(a: Aparencia) = Aparencia(
             fundo = a.fundo.takeIf { it in FUNDOS } ?: FUNDO_PADRAO,
             icone = a.icone.takeIf { it in ICONES } ?: "medio",
             colunas = a.colunas.takeIf { it in COLUNAS } ?: 0,
-            relogio = a.relogio.takeIf { it in RELOGIOS } ?: "grande",
+            relogio = a.relogio.takeIf { it in RELOGIOS } ?: "pequeno",
             data = a.data,
+            tema = a.tema.takeIf { it in TEMAS } ?: "claro",
+            formato = a.formato.takeIf { it in FORMATOS } ?: "upaon",
+            recentes = a.recentes,
         )
     }
 }
@@ -43,6 +54,8 @@ data class Ajustes(
     /** Nome da pasta -> apps dentro dela, na ordem em que as pastas foram criadas. */
     val pastas: Map<String, List<String>> = emptyMap(),
     val aparencia: Aparencia = Aparencia(),
+    /** Os últimos apps abertos pelo Início, do mais novo para o mais velho. */
+    val recentes: List<String> = emptyList(),
 ) {
     fun ehFavorito(chave: String) = chave in favoritos
 
@@ -76,8 +89,16 @@ data class Ajustes(
 
     fun comAparencia(nova: Aparencia) = copy(aparencia = Aparencia.limpa(nova))
 
-    /** Esconder tira dos favoritos, para o app sumir de toda a tela. */
-    fun esconder(chave: String) = copy(ocultos = ocultos + chave, favoritos = favoritos - chave)
+    /** Guarda o app como o mais recente (no máximo [MAXIMO_RECENTES]). */
+    fun registrarRecente(chave: String): Ajustes {
+        val lista = (listOf(chave) + (recentes - chave)).take(MAXIMO_RECENTES)
+        return if (lista == recentes) this else copy(recentes = lista)
+    }
+
+    fun tirarRecente(chave: String) = copy(recentes = recentes - chave)
+
+    /** Esconder tira dos favoritos e dos recentes, para o app sumir de toda a tela. */
+    fun esconder(chave: String) = copy(ocultos = ocultos + chave, favoritos = favoritos - chave, recentes = recentes - chave)
 
     fun mostrar(chave: String) = copy(ocultos = ocultos - chave)
 
@@ -124,7 +145,7 @@ data class Ajustes(
         for ((nome, apps) in pastas) pastasJson.put(nome, JSONArray(apps))
         return JSONObject()
             .put("app", ID_APP)
-            .put("versao", 1)
+            .put("versao", VERSAO)
             .put("favoritos", JSONArray(favoritos))
             .put("ocultos", JSONArray(ocultos.sorted()))
             .put("pastas", pastasJson)
@@ -133,13 +154,21 @@ data class Ajustes(
                 .put("icone", aparencia.icone)
                 .put("colunas", aparencia.colunas)
                 .put("relogio", aparencia.relogio)
-                .put("data", aparencia.data))
+                .put("data", aparencia.data)
+                .put("tema", aparencia.tema)
+                .put("formato", aparencia.formato)
+                .put("recentes", aparencia.recentes))
+            .put("recentes", JSONArray(recentes))
             .toString(2)
     }
 
     companion object {
         const val ID_APP = "inicio-zinidtech"
         const val TAMANHO_MAXIMO_PASTA = 24
+        const val MAXIMO_RECENTES = 3
+        /** 2: a versão com a cara do Upaon (tema, formato dos ícones e recentes). */
+        const val VERSAO = 2
+        private const val FUNDO_UPAON = "upaon"
 
         fun limparNome(nome: String): String =
             nome.replace(Regex("\\s+"), " ").trim().take(TAMANHO_MAXIMO_PASTA)
@@ -168,18 +197,29 @@ data class Ajustes(
                 }
                 val ap = json.optJSONObject("aparencia")
                 val padrao = Aparencia()
-                val aparencia = if (ap == null) padrao else Aparencia.limpa(Aparencia(
+                var aparencia = if (ap == null) padrao else Aparencia.limpa(Aparencia(
                     fundo = ap.optString("fundo", padrao.fundo),
                     icone = ap.optString("icone", padrao.icone),
                     colunas = ap.optInt("colunas", padrao.colunas),
                     relogio = ap.optString("relogio", padrao.relogio),
                     data = ap.optBoolean("data", padrao.data),
+                    tema = ap.optString("tema", padrao.tema),
+                    formato = ap.optString("formato", padrao.formato),
+                    recentes = ap.optBoolean("recentes", padrao.recentes),
                 ))
+                // Na versão 1 o padrão era o papel de parede do aparelho e o relógio grande; na cara do Upaon,
+                // quem ainda estava no padrão passa para o degradê do Upaon e o relógio pequeno.
+                if (json.optInt("versao", 1) < 2 && ap != null) {
+                    if (aparencia.fundo == "sistema") aparencia = aparencia.copy(fundo = FUNDO_UPAON)
+                    if (aparencia.relogio == "grande") aparencia = aparencia.copy(relogio = "pequeno")
+                }
+                val ocultos = lista(json.optJSONArray("ocultos")).toSet()
                 Ajustes(
                     favoritos = lista(json.optJSONArray("favoritos")).distinct(),
-                    ocultos = lista(json.optJSONArray("ocultos")).toSet(),
+                    ocultos = ocultos,
                     pastas = pastas,
                     aparencia = aparencia,
+                    recentes = lista(json.optJSONArray("recentes")).distinct().filter { it !in ocultos }.take(MAXIMO_RECENTES),
                 )
             } catch (e: Exception) {
                 null
