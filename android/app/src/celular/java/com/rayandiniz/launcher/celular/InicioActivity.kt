@@ -341,8 +341,8 @@ class InicioActivity : BaseActivity() {
     private fun montarBusca() {
         busca = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            // A busca do Upaon deixa ver um pouco o que está atrás (92% opaca).
-            setBackgroundColor((0xEB shl 24) or (paleta.superficie and 0xFFFFFF))
+            // Quase opaca: com a grade de ícones atrás, mais transparência deixaria os nomes confusos.
+            setBackgroundColor((0xFA shl 24) or (paleta.superficie and 0xFFFFFF))
             visibility = View.GONE
             isClickable = true // não deixa o toque passar para a tela de trás
         }

@@ -15,11 +15,13 @@
 </p>
 
 <p align="center">
-  <img src="design/capturas/celular-inicio.png" alt="Tela inicial no celular" width="220">
-  <img src="design/capturas/celular-apps.png" alt="Lista de apps com categorias" width="220">
+  <img src="design/capturas/celular-claro.png" alt="Tela inicial no tema claro" width="220">
+  <img src="design/capturas/celular-escuro.png" alt="Tela inicial no tema escuro" width="220">
+  <img src="design/capturas/celular-letras.png" alt="Ícones de letra colorida do Upaon" width="220">
 </p>
 <p align="center">
-  <img src="design/capturas/tv-inicio.png" alt="Início na TV" width="560">
+  <img src="design/capturas/tv-claro.png" alt="Início na TV, tema claro" width="420">
+  <img src="design/capturas/tv-escuro.png" alt="Início na TV, tema escuro" width="420">
 </p>
 
 ## Baixar
