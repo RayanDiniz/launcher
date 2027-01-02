@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="fundo">#101114</color>
+    <!-- O fundo claro do Upaon, o tema padrão. -->
+    <color name="fundo">#F3F5F7</color>
+    <color name="destaque">#2566C8</color>
     <color name="vermelho">#E32636</color>
     <color name="ic_launcher_background">#101114</color>
 </resources>

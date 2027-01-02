@@ -121,9 +121,14 @@ class Catalogo private constructor(contexto: Context, private val tv: Boolean) {
         return Organizacao.ordenar(mapa.values.toList())
     }
 
-    /** Põe o ícone do app na imagem. Desenha numa linha de fundo e guarda para a próxima vez. */
-    fun icone(app: App, alvo: ImageView, tamanhoPx: Int) {
-        val chave = "i:$tamanhoPx:${app.chave}"
+    /**
+     * Põe o ícone do app na imagem. Desenha numa linha de fundo e guarda para a próxima vez.
+     * @param formato "upaon" (o ícone no quadrado arredondado do Upaon), "letras" (a inicial em cor, como
+     * na tela inicial do Upaon) ou "original" (o ícone como o app manda).
+     */
+    fun icone(app: App, alvo: ImageView, tamanhoPx: Int, formato: String = "original") {
+        val claro = !Tema.atual.escuro
+        val chave = "i:$tamanhoPx:$formato:$claro:${app.chave}"
         alvo.tag = chave
         val pronto = cache.get(chave)
         if (pronto != null) {
@@ -131,9 +136,14 @@ class Catalogo private constructor(contexto: Context, private val tv: Boolean) {
             return
         }
         alvo.setImageDrawable(null)
+        val paleta = Tema.atual
         desenhos.execute {
-            val d = try { pm.getActivityIcon(ComponentName(app.pacote, app.atividade)) } catch (e: Exception) { pm.defaultActivityIcon }
-            val bmp = paraBitmap(d, tamanhoPx, tamanhoPx)
+            val bmp = if (formato == "letras") {
+                Icones.letra(app.nome, tamanhoPx)
+            } else {
+                val d = try { pm.getActivityIcon(ComponentName(app.pacote, app.atividade)) } catch (e: Exception) { pm.defaultActivityIcon }
+                if (formato == "upaon") Icones.upaon(d, tamanhoPx, paleta) else paraBitmap(d, tamanhoPx, tamanhoPx)
+            }
             cache.put(chave, bmp)
             principal.post { if (alvo.tag == chave) alvo.setImageBitmap(bmp) }
         }

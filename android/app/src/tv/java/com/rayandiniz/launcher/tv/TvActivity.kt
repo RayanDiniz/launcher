@@ -1,6 +1,8 @@
 package com.rayandiniz.launcher.tv
 
 import android.content.Context
+import android.content.res.ColorStateList
+import android.os.Build
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
@@ -19,14 +21,13 @@ import android.widget.TextClock
 import android.widget.TextView
 import com.rayandiniz.launcher.App
 import com.rayandiniz.launcher.BaseActivity
-import com.rayandiniz.launcher.Cores
 import com.rayandiniz.launcher.Fontes
 import com.rayandiniz.launcher.R
 import com.rayandiniz.launcher.dp
 import com.rayandiniz.launcher.dpf
 import com.rayandiniz.launcher.fundoInterativo
 import com.rayandiniz.launcher.texto
-import com.rayandiniz.launcher.tituloComPonto
+import com.rayandiniz.launcher.rotuloDeSecao
 
 /**
  * Tela inicial da smart TV e da TV box: favoritos numa linha e todos os apps numa grade grande,
@@ -61,23 +62,24 @@ class TvActivity : BaseActivity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
-        topo.addView(texto(28f, Fontes.negrito).apply { text = tituloComPonto(getString(R.string.app_name)) },
+        topo.addView(texto(28f, Fontes.semi).apply { text = getString(R.string.app_name) },
             LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         topo.addView(TextClock(this).apply {
             format24Hour = "EEE, d MMM  HH:mm"
             format12Hour = "EEE, d MMM  h:mm a"
             textSize = 20f
             typeface = Fontes.semi
-            setTextColor(Cores.CINZA)
+            setTextColor(paleta.textoSuave)
             isFocusable = false
         })
         botaoAjustes = texto(16f, Fontes.semi).apply {
             text = "Ajustes"
             gravity = Gravity.CENTER
             setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_ajustes, 0, 0, 0)
+            if (Build.VERSION.SDK_INT >= 23) compoundDrawableTintList = ColorStateList.valueOf(paleta.texto)
             compoundDrawablePadding = dp(8)
             setPadding(dp(16), 0, dp(20), 0)
-            background = fundoInterativo(Cores.SUPERFICIE, dpf(24f))
+            background = fundoInterativo(paleta.controle, dpf(12f))
             isFocusable = true
             isClickable = true
             setOnClickListener { abrirAjustes() }
@@ -120,7 +122,7 @@ class TvActivity : BaseActivity() {
             clipChildren = false
             selector = android.graphics.drawable.ColorDrawable(Color.TRANSPARENT)
             isVerticalScrollBarEnabled = false
-            setOnItemClickListener { _, view, posicao, _ -> catalogo.abrir(this@TvActivity, adaptador.getItem(posicao), view) }
+            setOnItemClickListener { _, view, posicao, _ -> abrirApp(adaptador.getItem(posicao), view) }
             setOnItemLongClickListener { _, _, posicao, _ ->
                 opcoesDoApp(adaptador.getItem(posicao))
                 true
@@ -136,8 +138,9 @@ class TvActivity : BaseActivity() {
         raiz.addView(conteudo, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
     }
 
-    private fun rotulo(titulo: String) = texto(20f, Fontes.negrito).apply {
-        text = tituloComPonto(titulo)
+    /** Os nomes das seções como na tela inicial do Upaon, um pouco maiores para ler de longe. */
+    private fun rotulo(titulo: String) = rotuloDeSecao(titulo).apply {
+        textSize = 16f
         setPadding(dp(8), dp(24), 0, dp(4))
     }
 
@@ -158,7 +161,7 @@ class TvActivity : BaseActivity() {
             card.isClickable = true
             card.isLongClickable = true
             card.tag = app
-            card.setOnClickListener { catalogo.abrir(this, app, it) }
+            card.setOnClickListener { abrirApp(app, it) }
             card.setOnLongClickListener { opcoesDoApp(app); true }
             card.setOnFocusChangeListener { v, temFoco ->
                 val escala = if (temFoco) 1.06f else 1f
@@ -219,7 +222,7 @@ class TvActivity : BaseActivity() {
             clipToPadding = false
         }
         val imagem = Proporcao16x9(this).apply {
-            background = fundoInterativo(Cores.PAINEL, dpf(12f), dp(3))
+            background = fundoInterativo(paleta.superficie, dpf(12f), dp(3))
             isDuplicateParentStateEnabled = true
             setPadding(dp(3), dp(3), dp(3), dp(3))
             clipToOutline = true
@@ -229,7 +232,7 @@ class TvActivity : BaseActivity() {
         imagem.addView(banner, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         imagem.addView(icone, FrameLayout.LayoutParams(dp(56), dp(56), Gravity.CENTER))
         card.addView(imagem, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-        card.addView(texto(13f, Fontes.semi, Cores.CINZA).apply {
+        card.addView(texto(13f, Fontes.semi, paleta.textoSuave).apply {
             setPadding(dp(4), dp(8), dp(4), 0)
             isDuplicateParentStateEnabled = true
         })
@@ -250,7 +253,7 @@ class TvActivity : BaseActivity() {
         catalogo.banner(app, banner, larguraCard, alturaCard) {
             banner.visibility = View.GONE
             icone.visibility = View.VISIBLE
-            catalogo.icone(app, icone, dp(56))
+            catalogo.icone(app, icone, dp(56), ajustes.aparencia.formato)
         }
     }
 

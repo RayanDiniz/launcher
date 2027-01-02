@@ -95,4 +95,40 @@ class AjustesTest {
         // Arquivo da versão 1, sem aparência: fica o padrão.
         assertEquals(Aparencia(), Ajustes.deJson("""{"favoritos":[]}""").aparencia)
     }
+
+    @Test
+    fun recentesGuardaOsTresUltimosSemRepetir() {
+        val d = "com.d/.Main"
+        val x = Ajustes().registrarRecente(a).registrarRecente(b).registrarRecente(a).registrarRecente(c).registrarRecente(d)
+        assertEquals(listOf(d, c, a), x.recentes)
+        assertEquals(listOf(d, a), x.tirarRecente(c).recentes)
+        // Esconder tira dos recentes também.
+        assertEquals(listOf(c, a), x.esconder(d).recentes)
+    }
+
+    @Test
+    fun temaFormatoERecentesIdaEVolta() {
+        val x = Ajustes(recentes = listOf(b, a))
+            .comAparencia(Aparencia(fundo = "brilho", tema = "escuro", formato = "letras", recentes = false))
+        assertEquals(x, Ajustes.deJsonOuNulo(x.paraJson()))
+        val estranho = Ajustes().comAparencia(Aparencia(tema = "roxo", formato = "redondo"))
+        assertEquals("claro", estranho.aparencia.tema)
+        assertEquals("upaon", estranho.aparencia.formato)
+    }
+
+    @Test
+    fun arquivoDaVersao1NoPadraoPassaParaACaraDoUpaon() {
+        val antigo = """{"app":"inicio-zinidtech","versao":1,"aparencia":{"fundo":"sistema","relogio":"grande"}}"""
+        val y = Ajustes.deJson(antigo).aparencia
+        assertEquals("upaon", y.fundo)
+        assertEquals("pequeno", y.relogio)
+        // Quem tinha escolhido outro fundo continua com ele.
+        val grade = """{"app":"inicio-zinidtech","versao":1,"aparencia":{"fundo":"grade","relogio":"escondido"}}"""
+        assertEquals("grade", Ajustes.deJson(grade).aparencia.fundo)
+        assertEquals("escondido", Ajustes.deJson(grade).aparencia.relogio)
+        // Na versão 2 o papel de parede do aparelho é uma escolha e fica.
+        val novo = Ajustes().comAparencia(Aparencia(fundo = "sistema", relogio = "grande"))
+        assertEquals("sistema", Ajustes.deJson(novo.paraJson()).aparencia.fundo)
+        assertEquals("grande", Ajustes.deJson(novo.paraJson()).aparencia.relogio)
+    }
 }

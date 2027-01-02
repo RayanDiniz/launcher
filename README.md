@@ -5,7 +5,7 @@
 <h1 align="center">Início</h1>
 
 <p align="center">
-  Tela inicial (launcher) da <b>ZinidTech</b> para celular, smart TV e TV box.<br>
+  Tela inicial (launcher) da <b>ZinidTech</b> para celular, smart TV e TV box, com a cara do <b>Upaon</b>, o sistema da ZinidTech.<br>
   Deixa os apps organizados por categoria e em pastas, com favoritos e busca. Leve, sem anúncios e sem coletar dados.
 </p>
 
@@ -15,11 +15,13 @@
 </p>
 
 <p align="center">
-  <img src="design/capturas/celular-inicio.png" alt="Tela inicial no celular" width="220">
-  <img src="design/capturas/celular-apps.png" alt="Lista de apps com categorias" width="220">
+  <img src="design/capturas/celular-claro.png" alt="Tela inicial no tema claro" width="220">
+  <img src="design/capturas/celular-escuro.png" alt="Tela inicial no tema escuro" width="220">
+  <img src="design/capturas/celular-letras.png" alt="Ícones de letra colorida do Upaon" width="220">
 </p>
 <p align="center">
-  <img src="design/capturas/tv-inicio.png" alt="Início na TV" width="560">
+  <img src="design/capturas/tv-claro.png" alt="Início na TV, tema claro" width="420">
+  <img src="design/capturas/tv-escuro.png" alt="Início na TV, tema escuro" width="420">
 </p>
 
 ## Baixar
@@ -43,25 +45,32 @@ Downloader ou passar por pendrive. Só existe versão Android, porque tela inici
 
 ## Recursos
 
+**A cara do Upaon**
+- As cores, a fonte (Inter) e o jeito da tela inicial da Edição Móvel do Upaon: tema **claro** (o padrão, como no Upaon) ou **escuro**, ou igual ao do aparelho. O azul-maré é o destaque; o vermelho da ZinidTech fica só nos detalhes.
+- **Ícones no quadrado arredondado do Upaon**, todos do mesmo formato. Também dá para usar as **letras coloridas** (a inicial do app numa cor, igual aos ícones do Upaon hoje) ou os ícones originais dos apps.
+- **Recentes** em cima da grade, como os "Abertos" do Upaon: os 3 últimos apps que você abriu pelo Início, com um "×" para tirar da lista (o "×" não fecha o app, porque o Android não deixa uma tela inicial fazer isso).
+- A **barra de baixo translúcida** do Upaon, com a busca, todos os apps e os ajustes.
+- O foco do controle e do teclado é um contorno azul-maré, como no Upaon.
+
 **Celular**
-- Tela inicial com relógio, data e seus apps favoritos. Toque no relógio para abrir os alarmes.
-- **Papel de parede:** o do seu aparelho (um pouco escurecido para os nomes continuarem legíveis) ou um dos 3 da ZinidTech: Grade, Brilho e Linhas.
-- **Aparência:** segure num lugar vazio da tela inicial (ou vá em Ajustes > Aparência) para escolher o papel de parede, o tamanho dos ícones (pequeno, médio ou grande), as colunas (4, 5, 6 ou automático), o relógio (grande, pequeno ou escondido) e se a data aparece.
+- Tela inicial com relógio, data, recentes, favoritos e todos os apps numa grade de 4 colunas. Toque no relógio para abrir os alarmes.
+- **Papel de parede:** o degradê do Upaon (padrão), o do seu aparelho (com um véu da cor do tema para os nomes continuarem legíveis) ou um dos 3 da ZinidTech: Grade, Brilho e Linhas, que acompanham o tema claro ou escuro.
+- **Aparência:** segure num lugar vazio da tela inicial (ou vá em Ajustes > Aparência) para escolher o tema, o papel de parede, o formato e o tamanho dos ícones (pequeno, médio ou grande), as colunas (4, 5, 6 ou automático), o relógio (grande, pequeno ou escondido), se a data aparece e se os recentes aparecem.
 - **Arrastar favoritos:** segure um favorito e arraste para mudar a ordem. Segure e solte no mesmo lugar para ver as opções.
-- Deslize para cima (ou toque em ▦) para ver todos os apps, com busca sem ligar para acento: "camera" acha "Câmera".
-- Categorias automáticas: Comunicação, Social, Internet, Fotos e câmera, Vídeo, Música e áudio, Jogos, Mapas e transporte, Notícias, Produtividade, Ferramentas e Outros.
-- Pastas suas: toque em **+ Pasta** ou segure um app e escolha Mover para pasta. Segure a pasta para renomear ou apagar.
+- Toque na busca (ou deslize para cima no fim da tela) para buscar sem ligar para acento: "camera" acha "Câmera".
+- Categorias automáticas na busca: Comunicação, Social, Internet, Fotos e câmera, Vídeo, Música e áudio, Jogos, Mapas e transporte, Notícias, Produtividade, Ferramentas e Outros.
+- Pastas suas: toque em **+ Pasta** na busca ou segure um app e escolha Mover para pasta. Segure a pasta para renomear ou apagar.
 - Segure um app para Favoritar, mudar a ordem dos favoritos, Esconder, ver as Informações ou Desinstalar.
 - Esconder e apagar pasta têm **Desfazer**. Os escondidos voltam em Ajustes > Apps escondidos.
 
 **TV**
-- Linha de favoritos e grade grande com todos os apps, feitas para o controle remoto. O card com foco ganha borda vermelha.
-- Papel de parede da ZinidTech (Grade, Brilho, Linhas ou liso), em Ajustes > Aparência.
+- Linha de favoritos e grade grande com todos os apps, feitas para o controle remoto. O card com foco ganha o contorno azul-maré do Upaon.
+- Tema claro ou escuro, o degradê do Upaon ou um papel de parede da ZinidTech (Grade, Brilho, Linhas ou liso), e o formato dos ícones, em Ajustes > Aparência.
 - Mostra o banner de TV de cada app; quem não tem banner aparece com o ícone e o nome.
 - Segure OK (ou aperte Menu) num app para Favoritar, mudar a ordem, Esconder, ver as Informações ou Desinstalar.
 
 **Nos dois**
-- Tema escuro com o vermelho da ZinidTech e a letra Inter.
+- A cara do Upaon, nos temas claro e escuro, com a letra Inter.
 - Leve: nenhuma biblioteca extra, nenhum serviço rodando em segundo plano, ícones guardados na memória para voltar na hora.
 - Exportar e Importar os ajustes (inclusive a aparência) num arquivo `.json`, para levar para outro aparelho.
 - Sem internet, sem anúncios, sem conta e sem coleta de dados. A lista de apps e os ajustes ficam só no aparelho.
