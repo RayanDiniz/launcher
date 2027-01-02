@@ -341,8 +341,8 @@ class InicioActivity : BaseActivity() {
     private fun montarBusca() {
         busca = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            // Quase opaca: com a grade de ícones atrás, mais transparência deixaria os nomes confusos.
-            setBackgroundColor((0xFA shl 24) or (paleta.superficie and 0xFFFFFF))
+            // Opaca: com a grade de ícones atrás, qualquer transparência deixa os nomes confusos.
+            setBackgroundColor(paleta.superficie)
             visibility = View.GONE
             isClickable = true // não deixa o toque passar para a tela de trás
         }
